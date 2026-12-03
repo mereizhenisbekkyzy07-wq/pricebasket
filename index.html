@@ -270,9 +270,7 @@ const CONFIG = {
   REFRESH_MIN: 10,
   // Support numbers (Telegram + phone)
   SUPPORT: [["Мерей", "+7 775 688 41 16"], ["Сымбат", "+7 700 808 54 64"], ["Нұргүл", "+7 705 592 68 47"]],
-273
   SUPPORT_TG: "+7 775 688 41 16",
-274
   SUPPORT_PHONE: "+7 700 808 54 64, +7 705 592 68 47"
 };
 /* Stores. x/y = position on the schematic map (percent). Check each branch in 2GIS before testing. */
@@ -758,7 +756,7 @@ function support(){
    <div class="chips" style="padding:4px 0 10px">${FAQ.map(k=>`<button data-fq="${k}">${esc(tx(k))}</button>`).join("")}</div>
    <form id="chatF" class="chatin"><input id="chatI" placeholder="${esc(tx("typeMsg"))}" autocomplete="off" aria-label="${esc(tx("typeMsg"))}"><button class="btn t" type="submit" aria-label="Send">${svg("arrow",18)}</button></form>
    <div class="dlh" style="margin-top:14px">Telegram</div>
-   <div class="tgs">${CONFIG.SUPPORT.map(n=>`<a class="btn p" href="https://t.me/+${n.replace(/\D/g,"")}" target="_blank" rel="noopener" data-sh="support_tg">${svg("chat",16)} ${esc(n)}</a>`).join("")}</div>`;
+   <div class="tgs">${CONFIG.SUPPORT.map(([name,n])=>`<a class="btn p" href="https://t.me/+${n.replace(/\D/g,"")}" target="_blank" rel="noopener" data-sh="support_tg">${svg("chat",16)} ${esc(name)} · ${esc(n)}</a>`).join("")}</div>`;
 }
 let co = {slot:0, pay:"kaspi", step:1, no:""};
 function checkout(){
