@@ -1,2053 +1,1026 @@
 <!DOCTYPE html>
-2
 <html lang="kk">
-3
 <head>
-4
 <meta charset="utf-8">
-5
 <meta name="viewport" content="width=device-width, initial-scale=1">
-6
 <title>PriceBasket</title>
-7
 <link rel="preconnect" href="https://fonts.googleapis.com">
-8
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Unbounded:wght@500;700&display=swap" rel="stylesheet">
-9
 <style>
-10
-
-
 /* VOICE: warm, confident consumer app for Almaty families - feels shipped, not a mock.
-11
    IDEA: a shopping basket that becomes a receipt, set against the city and its mountains.
-12
    PICTURE: illustrated basket hero, schematic Almaty map with store pins, freshness meters.
-13
    COLOUR and TYPE: deep pine green field, tangerine accent, sun-yellow for deals; Unbounded display, Manrope text.
-14
    LAYOUT: one phone column, hero band, cards, frosted bottom tab bar, slide-up product sheet. */
-15
 :root{color-scheme:light dark;
-16
  --bg:light-dark(#F3F0E8,#0D1714);--card:light-dark(#FFFFFF,#16241F);--card2:light-dark(#F8F6F0,#1C2D27);
-17
  --ink:light-dark(#14201C,#ECF1EC);--muted:light-dark(#5E6B66,#9DAAA4);--line:light-dark(#E6E1D6,#26382F);
-18
  --pine:#123129;--pine2:#1C4A3D;--pine3:#2A6352;--tan:#E8642C;--tan-ink:light-dark(#B8471A,#FF9A66);
-19
  --sun:#F5B83D;--sun-soft:light-dark(#FFF1CF,#3A2F14);--good:light-dark(#2F7D4F,#79CF97);--bad:light-dark(#C2412D,#FF8A75);
-20
  --tan-soft:light-dark(#FDE6DA,#3B2419);--good-soft:light-dark(#E2F3E7,#173826)}
-21
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
-22
 *{box-sizing:border-box;min-width:0}
-23
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Manrope,system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
-24
 button,input{font:inherit;color:inherit}button{cursor:pointer}
-25
 :focus-visible{outline:3px solid var(--tan);outline-offset:2px}
-26
 a{color:inherit}
-27
 .app{max-width:520px;margin:0 auto;min-height:100vh;padding-bottom:170px;position:relative}
-28
 .hero{position:relative;background:var(--pine);color:#F1F4EF;padding:16px 18px 26px;border-radius:0 0 28px 28px;overflow:hidden}
-29
 .hero::before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 85% 10%,#2A6352 0,transparent 45%),radial-gradient(circle at 0% 100%,#1C4A3D 0,transparent 50%);pointer-events:none}
-30
 .hero>*{position:relative}
-31
 .top{display:flex;align-items:center;gap:10px}
-32
 .logo{width:42px;height:42px;border-radius:14px;background:var(--tan);display:grid;place-items:center;flex:none;box-shadow:0 6px 16px #0004}
-33
 .brand{font:700 17px/1 Unbounded,Manrope,sans-serif;flex:1;letter-spacing:-.01em}
-34
 .lang{display:flex;background:#ffffff14;border-radius:999px;padding:3px}
-35
 .lang button{border:0;background:none;color:#DDE6E0;padding:7px 10px;border-radius:999px;font-size:12px;font-weight:700;min-height:34px}
-36
 .lang button[aria-pressed=true]{background:#F1F4EF;color:var(--pine)}
-37
 .bell{position:relative;width:42px;height:42px;border-radius:14px;border:0;background:#ffffff14;display:grid;place-items:center;flex:none}
-38
 .bell b{position:absolute;top:-4px;right:-4px;min-width:20px;height:20px;border-radius:10px;background:var(--sun);color:#3A2A00;font-size:11px;display:grid;place-items:center;padding:0 5px}
-39
 .hgrid{display:grid;grid-template-columns:minmax(0,1fr) 128px;gap:8px;align-items:end;margin-top:18px}
-40
 h1{font:700 clamp(23px,6.4vw,29px)/1.12 Unbounded,Manrope,sans-serif;margin:0 0 8px;text-wrap:balance;letter-spacing:-.02em}
-41
 .sub{margin:0;color:#BFD0C7;font-size:14.5px}
-42
 .illu{width:128px;height:118px}
-43
 .sample{margin:14px 16px 0;background:var(--sun-soft);border-radius:14px;padding:10px 14px;font-size:13px;font-weight:600;display:flex;gap:8px;align-items:flex-start}
-44
 .search{margin:16px 16px 10px;position:relative}
-45
 .search input{width:100%;height:52px;border-radius:16px;border:1px solid var(--line);background:var(--card);padding:0 14px 0 46px;font-size:16px;box-shadow:0 2px 10px #14322b0a}
-46
 .search svg{position:absolute;left:16px;top:16px;color:var(--muted)}
-47
 .chips{display:flex;gap:8px;overflow-x:auto;padding:2px 16px 10px;scrollbar-width:none}
-48
 .chips button{flex:none;border:1px solid var(--line);background:var(--card);border-radius:999px;padding:8px 14px;font-size:14px;font-weight:600;min-height:40px}
-49
 .chips button[aria-pressed=true]{background:var(--pine);color:#F1F4EF;border-color:var(--pine)}
-50
 .list{margin:4px 16px;display:grid;gap:8px}
-51
 .row{display:flex;align-items:center;gap:12px;padding:10px 10px 10px 12px;background:var(--card);border-radius:18px;border:1px solid var(--line)}
-52
 .ico{width:46px;height:46px;border-radius:14px;display:grid;place-items:center;flex:none;font:700 15px Unbounded,sans-serif;color:#fff}
-53
 .nm{flex:1;border:0;background:none;text-align:left;padding:0;line-height:1.3}
-54
 .nm strong{display:block;font-weight:700;font-size:15.5px}
-55
 .nm small{display:block;color:var(--muted);font-size:13px;margin-top:2px}
-56
 .nm small b{color:var(--ink);font-weight:700}
-57
 .tag{display:inline-block;background:var(--sun);color:#3A2A00;border-radius:6px;font-size:11px;font-weight:800;padding:1px 6px;margin-left:6px;vertical-align:2px}
-58
 .add{width:44px;height:44px;border-radius:14px;border:0;background:var(--tan-soft);color:var(--tan-ink);font-size:24px;font-weight:700;flex:none}
-59
 .step{display:flex;align-items:center;background:var(--tan);border-radius:14px;flex:none}
-60
 .step button{width:38px;height:44px;border:0;background:none;color:#fff;font-size:20px;font-weight:800}
-61
 .step span{min-width:18px;text-align:center;color:#fff;font-weight:800}
-62
 .empty{padding:28px 16px;text-align:center;color:var(--muted)}
-63
 .bar{position:fixed;left:0;right:0;bottom:76px;padding:0 16px;pointer-events:none;z-index:5}
-64
 .bar button{pointer-events:auto;display:flex;justify-content:space-between;align-items:center;width:100%;max-width:488px;margin:0 auto;height:58px;border:0;border-radius:18px;background:var(--tan);color:#fff;padding:0 18px 0 20px;font-weight:800;font-size:16px;box-shadow:0 10px 24px #e8642c55}
-65
 .bar button:disabled{background:#9AA59F;box-shadow:none;cursor:default}
-66
 .bar .cnt{background:#ffffff2e;border-radius:10px;padding:4px 11px;font-size:14px}
-67
 nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:6;padding:8px 10px calc(8px + env(safe-area-inset-bottom));background:light-dark(#ffffffd9,#0f1c18d9);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-top:1px solid var(--line)}
-68
 nav.tabs div{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));max-width:500px;margin:0 auto}
-69
 nav.tabs button{border:0;background:none;display:grid;justify-items:center;gap:2px;padding:6px 2px;font-size:11.5px;font-weight:700;color:var(--muted);border-radius:12px;min-height:52px}
-70
 nav.tabs button[aria-current=page]{color:var(--tan-ink);background:var(--tan-soft)}
-71
 .sec{margin:20px 16px 0}
-72
 .sec h2{font:700 17px/1.25 Unbounded,Manrope,sans-serif;margin:0 0 12px;letter-spacing:-.01em}
-73
 .card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px}
-74
 .budget{display:flex;gap:8px;align-items:center;margin-top:16px;background:#ffffff14;border-radius:16px;padding:6px 6px 6px 14px}
-75
 .budget label{font-size:13px;font-weight:700;color:#BFD0C7;flex:none}
-76
 .budget input{flex:1;height:44px;border:0;border-radius:12px;background:#F1F4EF;color:#14201C;padding:0 12px;font-size:17px;font-weight:800;text-align:right}
-77
 .back{border:0;background:none;color:#F1F4EF;padding:6px 0;font-weight:700;min-height:44px;display:inline-flex;align-items:center;gap:6px}
-78
 .big{font:700 clamp(40px,12vw,52px)/1 Unbounded,Manrope,sans-serif;color:var(--sun);margin:6px 0 4px;white-space:nowrap;letter-spacing:-.03em}
-79
 .pill{display:inline-flex;gap:6px;align-items:center;border-radius:999px;padding:6px 12px;font-size:13.5px;font-weight:700;margin:8px 6px 0 0}
-80
 .pill.g{background:#2F7D4F;color:#fff}.pill.r{background:#C2412D;color:#fff}.pill.n{background:#ffffff1f;color:#F1F4EF}
-81
 .store{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px;margin-bottom:10px}
-82
 .store.best{border:2px solid var(--tan);box-shadow:0 8px 22px #e8642c22}
-83
 .sh{display:flex;align-items:center;gap:10px}
-84
 .dot{width:12px;height:12px;border-radius:50%;flex:none}
-85
 .sh .n{flex:1;font-weight:800}
-86
 .sh .t{font:700 17px Unbounded,Manrope,sans-serif;white-space:nowrap}
-87
 .track{height:10px;background:var(--card2);border-radius:6px;margin-top:10px;overflow:hidden}
-88
 .track i{display:block;height:100%;border-radius:6px}
-89
 .fit{font-size:13px;font-weight:700;margin-top:8px}
-90
 .fit.g{color:var(--good)}.fit.r{color:var(--bad)}
-91
 .miss{font-size:13px;color:var(--muted);margin-top:4px}
-92
 .mix{display:flex;gap:12px;align-items:center;background:var(--good-soft);border-radius:18px;padding:14px}
-93
 .mix b{font:700 18px Unbounded,Manrope,sans-serif;white-space:nowrap}
-94
 .scroll{overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:18px}
-95
 table{border-collapse:collapse;width:100%;font-size:13.5px}
-96
 th,td{padding:10px;border-top:1px solid var(--line);text-align:right;white-space:nowrap}
-97
 th{border-top:0;color:var(--muted);font-weight:700;font-size:12px}
-98
 th:first-child,td:first-child{text-align:left;white-space:normal;min-width:120px;position:sticky;left:0;background:var(--card)}
-99
 td.lo{color:var(--good);font-weight:800}
-100
 .map{position:relative;border-radius:22px;overflow:hidden;background:light-dark(#E7EFE8,#13231D);border:1px solid var(--line);aspect-ratio:16/11}
-101
 .map svg{position:absolute;inset:0;width:100%;height:100%}
-102
 .pin{position:absolute;transform:translate(-50%,-100%);border:0;background:none;padding:0;display:grid;justify-items:center}
-103
 .pin span{background:var(--card);border-radius:10px;padding:3px 8px;font-size:11.5px;font-weight:800;box-shadow:0 3px 10px #0002;white-space:nowrap}
-104
 .pin i{width:22px;height:22px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);border:3px solid #fff;box-shadow:0 3px 8px #0003;margin-top:4px}
-105
 .pin[aria-pressed=true] span{background:var(--pine);color:#fff}
-106
 .maplabel{position:absolute;left:12px;bottom:10px;font-size:11px;font-weight:700;color:var(--muted);background:var(--card);padding:3px 8px;border-radius:8px}
-107
 .addr{color:var(--muted);font-size:14px;margin:6px 0 12px}
-108
 .btns{display:flex;gap:8px;flex-wrap:wrap}
-109
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:0 14px;border-radius:12px;font-weight:800;font-size:14px;text-decoration:none;border:0}
-110
 .btn.p{background:var(--pine);color:#fff}.btn.o{background:var(--card2);border:1px solid var(--line)}.btn.t{background:var(--tan);color:#fff}
-111
 .field{width:100%;height:48px;border-radius:12px;border:1px solid var(--line);background:var(--card2);padding:0 12px;font-size:16px;margin:6px 0 10px}
-112
 .promo{display:flex;gap:12px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:12px;margin-bottom:10px}
-113
 .badge{flex:none;width:58px;height:58px;border-radius:16px;background:var(--sun);color:#3A2A00;display:grid;place-items:center;font:700 16px Unbounded,Manrope,sans-serif}
-114
 .promo .m{flex:1}
-115
 .promo .m strong{display:block;font-size:15px}
-116
 .promo .m small{color:var(--muted);font-size:13px}
-117
 .old{text-decoration:line-through;color:var(--muted);font-weight:600;margin-right:6px}
-118
 .new{font-weight:800;color:var(--tan-ink)}
-119
 .watch{width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:var(--card2);display:grid;place-items:center;flex:none}
-120
 .watch[aria-pressed=true]{background:var(--sun);border-color:var(--sun);color:#3A2A00}
-121
 .notif{display:flex;gap:12px;padding:14px;background:var(--card);border:1px solid var(--line);border-radius:18px;margin-bottom:10px}
-122
 .notif .ic{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;flex:none}
-123
 .notif p{margin:0;font-size:14.5px}.notif small{color:var(--muted);font-size:12.5px}
-124
 .premium{background:var(--pine);color:#F1F4EF;border-radius:22px;padding:18px;position:relative;overflow:hidden}
-125
 .premium h3{font:700 17px/1.25 Unbounded,Manrope,sans-serif;margin:0 0 6px}
-126
 .premium p{margin:0 0 14px;color:#BFD0C7;font-size:14.5px}
-127
 .premium .ok{background:#ffffff17;border-radius:12px;padding:12px;font-size:14.5px}
-128
 .premium input{width:100%;height:48px;border-radius:12px;border:0;padding:0 12px;margin:10px 0;background:#F1F4EF;color:#14201C;font-size:16px}
-129
 .cta{width:100%;min-height:50px;border:0;border-radius:14px;background:var(--tan);color:#fff;font-weight:800;font-size:16px}
-130
 .ghost{width:100%;min-height:44px;border:1px solid #ffffff55;background:none;color:#F1F4EF;border-radius:12px;font-weight:700;margin-top:8px}
-131
 .scrim{position:fixed;inset:0;background:#0008;z-index:9;opacity:0;pointer-events:none;transition:opacity .2s}
-132
 .scrim.on{opacity:1;pointer-events:auto}
-133
 .sheet{position:fixed;left:0;right:0;bottom:0;z-index:10;max-width:520px;margin:0 auto;max-height:88vh;overflow-y:auto;background:var(--bg);border-radius:26px 26px 0 0;padding:10px 16px calc(24px + env(safe-area-inset-bottom));transform:translateY(105%);transition:transform .28s ease}
-134
 .sheet.on{transform:none}
-135
 .sheet:not(.on){visibility:hidden;transition:transform .28s ease,visibility 0s .28s}
-136
 .grab{width:44px;height:5px;border-radius:3px;background:var(--line);margin:4px auto 12px}
-137
 .sheet h3{font:700 20px/1.2 Unbounded,Manrope,sans-serif;margin:0}
-138
 .facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 12px;margin-top:10px;font-size:13px}
-139
 .facts span{color:var(--muted);display:block;font-size:11.5px;font-weight:700}
-140
 .fresh{height:8px;border-radius:4px;background:var(--card2);margin-top:10px;overflow:hidden}
-141
 .fresh i{display:block;height:100%;border-radius:4px}
-142
 .x{position:absolute;right:14px;top:14px;width:40px;height:40px;border-radius:12px;border:0;background:var(--card2);font-size:20px}
-143
 footer{margin:24px 16px 0;color:var(--muted);font-size:12.5px;line-height:1.5}
-144
 .stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
-145
 .stats div{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px}
-146
 .stats b{display:block;font:700 28px/1 Unbounded,sans-serif;color:var(--tan-ink)}
-147
 .stats span{font-size:12.5px;color:var(--muted)}
-148
 .toast{position:fixed;left:50%;bottom:150px;transform:translateX(-50%) translateY(20px);background:var(--pine);color:#fff;padding:12px 16px;border-radius:14px;font-weight:700;font-size:14px;opacity:0;transition:.25s;z-index:20;max-width:90vw;pointer-events:none}
-149
 .toast.on{opacity:1;transform:translateX(-50%)}
-150
 .hero::after{content:"";position:absolute;inset:0;background-image:radial-gradient(#ffffff10 1px,transparent 1.2px);background-size:14px 14px;pointer-events:none;mask-image:linear-gradient(180deg,#000,transparent 85%)}
-151
 .mono{display:grid;place-items:center;border-radius:12px;color:#fff;font:700 14px Unbounded,Manrope,sans-serif;flex:none;box-shadow:inset 0 -3px 0 #0002}
-152
 .seg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));background:#ffffff14;border-radius:16px;padding:4px;margin-top:10px}
-153
 .seg button{border:0;background:none;color:#DDE6E0;min-height:44px;border-radius:12px;font-weight:800;font-size:14px;display:flex;align-items:center;justify-content:center;gap:6px}
-154
 .seg button[aria-pressed=true]{background:#F1F4EF;color:var(--pine);box-shadow:0 4px 12px #0003}
-155
 .receipt{position:relative;background:var(--card);border-radius:22px 22px 0 0;padding:18px 18px 22px;box-shadow:0 14px 30px #12312914;margin-bottom:14px}
-156
 .receipt::after{content:"";position:absolute;left:0;right:0;bottom:-11px;height:12px;background:linear-gradient(-45deg,transparent 8px,var(--card) 0) 0 0/16px 12px repeat-x,linear-gradient(45deg,transparent 8px,var(--card) 0) 0 0/16px 12px repeat-x}
-157
 .rh{display:flex;gap:12px;align-items:center;margin-bottom:10px}
-158
 .rh strong{display:block;font:700 18px/1.2 Unbounded,Manrope,sans-serif}.rh small{color:var(--muted);font-size:13px}
-159
 .rl{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1.5px dashed var(--line);font-size:15px}
-160
 .rl b{white-space:nowrap}.rl s{color:var(--muted);font-weight:600}.rl.g{color:var(--good)}.rl.r{color:var(--bad)}
-161
 .rt{display:flex;justify-content:space-between;align-items:baseline;padding-top:12px}
-162
 .rt span{font-weight:800}.rt b{font:700 26px Unbounded,Manrope,sans-serif;color:var(--tan-ink);white-space:nowrap}
-163
 .tip{display:flex;gap:8px;align-items:center;margin-top:12px;background:var(--sun-soft);border-radius:12px;padding:10px 12px;font-size:14px;font-weight:700}
-164
 details.store summary{list-style:none;cursor:pointer}details.store summary::-webkit-details-marker{display:none}
-165
 .sh .n small{display:block;font-weight:600;color:var(--muted);font-size:12.5px}
-166
 .opts{margin-top:10px}
-167
 .opt{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
-168
 .opt.on .od strong{color:var(--tan-ink)}
-169
 .svc{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;flex:none}.svc.sm{width:26px;height:26px;border-radius:8px}
-170
 .od strong{display:block;font-size:14.5px}.od em{font-style:normal;background:var(--tan);color:#fff;border-radius:6px;font-size:11px;padding:1px 6px;margin-left:6px;vertical-align:2px}
-171
 .od small{display:block;color:var(--muted);font-size:12.5px}
-172
 .nx,.okh,.warn{display:block;font-size:12.5px;font-weight:700;margin-top:3px}.nx{color:var(--tan-ink)}.okh{color:var(--good)}.warn{color:var(--bad)}
-173
 .prog{display:block;height:6px;border-radius:3px;background:var(--card2);margin-top:5px;overflow:hidden}.prog i{display:block;height:100%;background:var(--sun);border-radius:3px}
-174
 .go{width:40px;height:40px;border-radius:12px;background:var(--card2);display:grid;place-items:center;border:1px solid var(--line)}
-175
 .dl{margin-top:12px;padding-top:10px;border-top:1px solid var(--line)}
-176
 .dlh{font-size:12px;font-weight:800;color:var(--muted);margin-bottom:6px}
-177
 .dr{display:flex;gap:10px;align-items:flex-start;padding:5px 0;font-size:14px}.dr .mut{color:var(--muted)}.dr small{display:block;color:var(--muted);font-size:12.5px}
-178
 .row{transition:transform .15s}.row:active{transform:scale(.985)}
-179
 .store,.promo,.row,.notif{box-shadow:0 2px 10px #12312908}
-180
 .av span{font:700 16px Unbounded,Manrope,sans-serif;color:#fff}
-181
 .live{display:inline-flex;align-items:center;gap:7px;margin-top:10px;background:#ffffff17;border-radius:999px;padding:5px 11px;font-size:12.5px;font-weight:700;color:#DDE6E0}
-182
 .live i{width:8px;height:8px;border-radius:50%;background:#5BE08A;box-shadow:0 0 0 0 #5BE08A88;animation:pulse 2s infinite}
-183
 @keyframes pulse{70%{box-shadow:0 0 0 8px #5BE08A00}100%{box-shadow:0 0 0 0 #5BE08A00}}
-184
 .auth{position:fixed;inset:0;z-index:30;overflow-y:auto;background:var(--pine);color:#F1F4EF}
-185
 .auth::before{content:"";position:fixed;inset:0;background:radial-gradient(circle at 90% 0%,#2A6352 0,transparent 50%),radial-gradient(circle at 0% 100%,#1C4A3D 0,transparent 55%);pointer-events:none}
-186
 .authin{position:relative;max-width:440px;margin:0 auto;padding:18px 20px 40px}
-187
 .authart{display:grid;place-items:center;margin:26px 0 6px}.authart .illu{width:190px;height:175px}
-188
 .auth h1{font-size:clamp(26px,7.5vw,32px)}
-189
 .auth form{display:grid;gap:6px;margin-top:18px}
-190
 .auth label{font-size:13.5px;font-weight:700;color:#BFD0C7;margin-top:6px}
-191
 .auth input:not([type=checkbox]){height:54px;border-radius:14px;border:0;background:#F1F4EF;color:#14201C;padding:0 14px;font-size:17px;font-weight:600}
-192
 .chk{display:flex!important;gap:10px;align-items:flex-start;font-weight:600!important;line-height:1.4;margin:10px 0 4px}
-193
 .chk input{width:22px;height:22px;flex:none;accent-color:var(--tan);margin:0}
-194
 .err{color:#FF9A85;font-weight:700;font-size:14px;min-height:20px}
-195
 .ph{display:flex;gap:14px;align-items:center;padding-right:48px}.mut{color:var(--muted);font-size:14px}
-196
 .ord{display:flex;justify-content:space-between;gap:10px;padding:12px 0;border-top:1px solid var(--line)}.ord small{display:block;color:var(--muted);font-size:12.5px}.ord b{white-space:nowrap}
-197
 .sheet .lang{background:var(--card2);display:inline-flex}.sheet .lang button{color:var(--muted)}.sheet .lang button[aria-pressed=true]{background:var(--pine);color:#fff}
-198
 .online{display:inline-block;width:8px;height:8px;border-radius:50%;background:#2F9D5A;margin-right:6px}
-199
 .chat{display:flex;flex-direction:column;gap:8px;max-height:42vh;overflow-y:auto;margin:16px 0 10px;padding:4px 2px}
-200
 .msg{max-width:84%;background:var(--card);border:1px solid var(--line);border-radius:16px 16px 16px 4px;padding:10px 13px;font-size:14.5px;align-self:flex-start}
-201
 .msg.me{align-self:flex-end;background:var(--tan);color:#fff;border-color:var(--tan);border-radius:16px 16px 4px 16px}
-202
 .chatin{display:flex;gap:8px}.chatin input{flex:1;height:48px;border-radius:14px;border:1px solid var(--line);background:var(--card);padding:0 14px;font-size:16px}.chatin .btn{width:48px;padding:0}
-203
 .lbl{font-size:13px;font-weight:800;color:var(--muted);margin:16px 0 6px}
-204
 .pays{display:grid;gap:8px}
-205
 .pay{display:flex;align-items:center;gap:12px;min-height:52px;border-radius:14px;border:1px solid var(--line);background:var(--card);padding:0 14px;font-weight:700;text-align:left}
-206
 .pay[aria-pressed=true]{border:2px solid var(--tan);background:var(--tan-soft)}
-207
 .radio{width:20px;height:20px;border-radius:50%;border:2px solid var(--muted);flex:none;display:grid;place-items:center}
-208
 .pay[aria-pressed=true] .radio{border-color:var(--tan)}.pay[aria-pressed=true] .radio::after{content:"";width:10px;height:10px;border-radius:50%;background:var(--tan)}
-209
 .testnote{margin-top:10px;font-size:12.5px;color:var(--muted);text-align:center}
-210
 .spin{display:inline-block;width:16px;height:16px;border:2.5px solid #fff6;border-top-color:#fff;border-radius:50%;margin-right:8px;vertical-align:-3px;animation:sp .8s linear infinite}
-211
 @keyframes sp{to{transform:rotate(360deg)}}
-212
 .done{text-align:center;padding:16px 4px 4px}.done p{margin:6px 0}
-213
 .tick{width:84px;height:84px;border-radius:50%;background:var(--good);display:grid;place-items:center;margin:8px auto 14px;box-shadow:0 10px 26px #2F7D4F55}
-214
 @media (prefers-reduced-motion:reduce){.live i,.spin{animation:none}}
-215
 .tools{display:flex;gap:8px;overflow-x:auto;padding:16px 16px 2px;scrollbar-width:none}
-216
 .tool{flex:none;display:flex;align-items:center;gap:8px;border:0;background:var(--card);border-radius:16px;padding:10px 14px 10px 10px;min-height:52px;box-shadow:0 2px 10px #12312910;color:var(--ink);font-weight:700;font-size:13.5px;text-align:left}
-217
 .tool svg{background:var(--tan-soft);color:var(--tan-ink);border-radius:11px;padding:6px;width:34px;height:34px;flex:none}
-218
 .tool small{display:block;font-weight:600;font-size:11.5px;color:var(--muted)}
-219
 .chips.tf button{font-size:13px;min-height:36px;padding:6px 12px}.chips.tf button[aria-pressed=true]{background:var(--sun);border-color:var(--sun);color:#3A2A00}
-220
 .shared{background:var(--sun-soft);border-color:var(--sun)}
-221
 .hist{margin:12px 0 10px}.hist svg{width:100%;height:110px;display:block;margin:6px 0 2px}.hl{display:flex;justify-content:space-between;font-size:11.5px;color:var(--muted)}
-222
 .mic{display:grid;place-items:center;width:96px;height:96px;border-radius:50%;border:0;background:var(--tan);margin:18px auto 8px;box-shadow:0 10px 26px #e8642c55}
-223
 .mic.on{animation:pulse2 1.2s infinite}@keyframes pulse2{50%{box-shadow:0 0 0 16px #e8642c22}}
-224
 .area{height:90px;padding:12px;resize:vertical;font-family:inherit}
-225
 .rcimg{width:100%;max-height:220px;object-fit:contain;border-radius:14px;margin-top:10px;background:var(--card2)}
-226
 .rcrow{display:grid;grid-template-columns:minmax(0,1fr) 96px auto;gap:8px;align-items:center;margin-top:8px}
-227
 .rcrow select,.rcrow input{height:46px;border-radius:12px;border:1px solid var(--line);background:var(--card);padding:0 10px;font-size:15px;color:var(--ink)}
-228
 .rcrow input{text-align:right;font-weight:700}
-229
 .spin.dark{border-color:var(--line);border-top-color:var(--tan)}
-230
 .cta:disabled{opacity:.5}
-231
+.tgs{display:grid;gap:8px}.tgs .btn{justify-content:flex-start}
 [hidden]{display:none!important}
-232
 @media (prefers-reduced-motion:reduce){.sheet,.scrim,.toast{transition:none}}
-233
 </style>
-234
 </head>
-235
 <body>
-236
 <div class="app">
-237
  <header class="hero">
-238
   <div class="top">
-239
    <div class="logo" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10h16l-1.8 9.2a1 1 0 0 1-1 .8H6.8a1 1 0 0 1-1-.8z"/><path d="M9 10l3-6 3 6"/></svg></div>
-240
    <div class="brand">PriceBasket</div>
-241
    <button class="bell" id="helpBtn" aria-label="Support"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 14v-2a8 8 0 0 1 16 0v2"/><rect x="3" y="13" width="4" height="6" rx="1.5"/><rect x="17" y="13" width="4" height="6" rx="1.5"/><path d="M19 19c0 1.5-2 2.5-5 2.5"/></svg></button>
-242
    <button class="bell" id="bellBtn" aria-label="Notifications"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20a2 2 0 0 0 4 0"/></svg><b id="bellN" hidden></b></button>
-243
    <button class="bell av" id="meBtn" aria-label="Profile"><span id="meI"></span></button>
-244
   </div>
-245
   <div id="heroMain"></div>
-246
  </header>
-247
- <div class="sample" id="sampleNote"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" style="flex:none;margin-top:1px"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16.5v.5"/></svg><span data-t="sample"></span></div>
-248
+ 
  <main id="main"></main>
-249
 </div>
-250
 <div class="bar" id="bar"><button id="go" disabled><span data-t="compare"></span><span class="cnt" id="cnt">0</span></button></div>
-251
 <nav class="tabs" aria-label="Sections"><div id="tabs"></div></nav>
-252
 <div class="auth" id="auth" hidden></div>
-253
 <div class="scrim" id="scrim"></div>
-254
 <div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="shTitle"></div>
-255
 <div class="toast" id="toast" role="status"></div>
-256
 
-257
 <script>
-258
 {
-259
 /* ================= CONFIG: edit before the test ================= */
-260
 const CONFIG = {
-261
   ENDPOINT: "",               // Google Apps Script web-app URL (see apps_script.gs). Empty = no logging
-262
   SAMPLE_DATA: false,          // false after real prices / product facts are entered
-263
   PRICE_DATE: "2026-11-27",   // day the team collected prices (YYYY-MM-DD)
-264
   PREMIUM_PRICE: "990 ₸",
-265
   CITY: "almaty",
-266
   // Live prices: publish a Google Sheet as CSV (File → Share → Publish to web → CSV) and paste the link here.
-267
   // Columns: id,magnum,small,toimart,galmart,local  (empty cell or "-" = not sold). The site re-reads it every REFRESH_MIN minutes.
-268
   PRICES_URL: "",
-269
   REFRESH_MIN: 10,
-270
-  SUPPORT_TG: "+7 775 688 41 16",          // team's Telegram for support
-271
-  SUPPORT_TG_LINK: "https://t.me/+77756884116",
-272
-  SUPPORT_PHONE: "+7 775 688 41 16"
-273
+  // Support numbers (Telegram + phone)
+  SUPPORT: ["+7 775 688 41 16", "+7 700 808 54 64", "+7 705 592 68 47"],
+  SUPPORT_TG: "+7 775 688 41 16",
+  SUPPORT_PHONE: "+7 700 808 54 64, +7 705 592 68 47"
 };
-274
 /* Stores. x/y = position on the schematic map (percent). Check each branch in 2GIS before testing. */
-275
 const STORES = [
-276
  {id:"magnum", name:"Magnum Super", addr:"Назарбаев даңғ., 226", col:"#4C5FD5", x:46, y:50, k:1.00},
-277
  {id:"small",  name:"SMALL",        addr:"Достық даңғ., 29",      col:"#E8642C", x:72, y:26, k:0.96},
-278
  {id:"toimart",name:"TOIMART",      addr:"Alem City",             col:"#129B8A", x:22, y:32, k:0.93},
-279
  {id:"galmart",name:"Galmart",      addr:"ТРЦ Dostyk Plaza, Самал-2, 111", col:"#8E4FB8", x:76, y:58, k:1.12},
-280
  {id:"local",  name:null,           addr:"",                      col:"#D98E04", x:28, y:74, k:1.05}
-281
 ];
-282
 /* Products: id, category, kz, ru, en, unit, base price ₸, shelf life (days), origin keys */
-283
 const P = [
-284
  ["milk","dairy","Сүт 2,5%","Молоко 2,5%","Milk 2.5%","1 л",610,10,["almaty","kostanay"]],
-285
  ["kefir","dairy","Айран (кефир)","Кефир","Kefir","1 л",640,7,["almaty"]],
-286
  ["smetana","dairy","Қаймақ 20%","Сметана 20%","Sour cream 20%","400 г",960,14,["almaty","kostanay"]],
-287
  ["butter","dairy","Сары май 72,5%","Масло сливочное 72,5%","Butter 72.5%","180 г",1250,60,["kostanay","ru"]],
-288
  ["cheese","dairy","Ірімшік (сыр)","Сыр","Cheese","200 г",1430,90,["ru","almaty"]],
-289
  ["tvorog","dairy","Сүзбе 5%","Творог 5%","Cottage cheese 5%","400 г",1090,7,["almaty"]],
-290
  ["eggs","dairy","Жұмыртқа С1","Яйца С1","Eggs C1","10 дана",870,25,["almaty"]],
-291
  ["bread","bakery","Ақ нан","Хлеб белый","White bread","1 дана",205,3,["local"]],
-292
  ["rye","bakery","Қара нан","Хлеб ржаной","Rye bread","1 дана",255,4,["local"]],
-293
  ["cookies","bakery","Печенье","Печенье","Cookies","300 г",680,180,["kz","ru"]],
-294
  ["grechka","grocery","Қарақұмық","Гречка","Buckwheat","900 г",680,365,["east","ru"]],
-295
  ["rice","grocery","Күріш","Рис","Rice","900 г",790,365,["kyzyl"]],
-296
  ["pasta","grocery","Макарон","Макароны","Pasta","400 г",380,540,["kostanay","kz"]],
-297
  ["flour","grocery","Ұн","Мука","Flour","2 кг",780,270,["kostanay"]],
-298
  ["sugar","grocery","Қант","Сахар","Sugar","1 кг",515,730,["kz","ru"]],
-299
  ["salt","grocery","Тұз","Соль","Salt","1 кг",120,1825,["kz"]],
-300
  ["oil","grocery","Күнбағыс майы","Масло подсолнечное","Sunflower oil","1 л",970,365,["east"]],
-301
  ["tea","grocery","Қара шай","Чай черный","Black tea","100 пак.",1420,730,["india","kenya"]],
-302
  ["paste","grocery","Томат пастасы","Томатная паста","Tomato paste","270 г",510,730,["uz","turk"]],
-303
  ["water","grocery","Су","Вода","Water","1,5 л",230,365,["almaty"]],
-304
  ["chicken","meat","Тауық филесі","Куриное филе","Chicken fillet","1 кг",2350,5,["almaty"]],
-305
  ["beef","meat","Сиыр еті","Говядина","Beef","1 кг",4900,5,["almaty"]],
-306
  ["sausage","meat","Шұжық","Колбаса","Sausage","400 г",1880,30,["almaty","ru"]],
-307
  ["potato","veg","Картоп","Картофель","Potatoes","1 кг",210,90,["almaty","kostanay"]],
-308
  ["onion","veg","Пияз","Лук","Onions","1 кг",185,90,["turk"]],
-309
  ["carrot","veg","Сәбіз","Морковь","Carrots","1 кг",205,60,["almaty"]],
-310
  ["tomato","veg","Қызанақ","Помидоры","Tomatoes","1 кг",1200,10,["uz","turk"]],
-311
  ["cucumber","veg","Қияр","Огурцы","Cucumbers","1 кг",1060,10,["almaty","uz"]],
-312
  ["apple","veg","Алма","Яблоки","Apples","1 кг",680,60,["almaty"]],
-313
  ["banana","veg","Банан","Бананы","Bananas","1 кг",880,14,["ecuador"]],
-314
  ["porridge","kids","Балалар ботқасы","Детская каша","Baby porridge","200 г",1150,365,["ru","kz"]],
-315
  ["puree","kids","Балаларға жеміс пюресі","Детское фруктовое пюре","Baby fruit puree","90 г",420,365,["ru"]],
-316
  ["sfcookies","bakery","Қантсыз печенье","Печенье без сахара","Sugar-free cookies","150 г",890,180,["ru"]],
-317
  ["halalsausage","meat","Халал шұжық","Колбаса халал","Halal sausage","400 г",2190,30,["almaty"]]
-318
 ];
-319
 /* Filters. SAMPLE tags: check each product's halal certificate / label before the test. */
-320
 const TAGS = {halal:["chicken","beef","halalsausage"], kids:["porridge","puree","milk","kefir","tvorog","banana","apple"], sugarfree:["sfcookies","grechka","kefir","eggs","cucumber","tomato","water"]};
-321
 /* Barcode → product. SAMPLE codes for the demo; replace with real EAN codes from the packages. */
-322
 const BARCODES = {"4870001000011":"milk","4870001000028":"eggs","4870001000035":"bread","4870001000042":"chicken","4870001000059":"porridge"};
-323
 const UNAVAILABLE = {local:["beef","cheese","tea"], toimart:["paste"]};
-324
 /* Delivery services. Fees, times and thresholds below are SAMPLE values - check each app before the test. */
-325
 const SERVICES = {
-326
  pickup:{n:["Өзі алып кету","Самовывоз","Pickup"], col:"#123129", url:""},
-327
  own:{n:["Дүкеннің өз жеткізуі","Доставка магазина","Store delivery"], col:"#5B6770", url:""},
-328
  yandex:{n:"Яндекс Еда", col:"#F5C400", ink:"#1A1A1A", url:"https://eda.yandex.kz/"},
-329
  glovo:{n:"Glovo", col:"#00A082", url:"https://glovoapp.com/kz/"},
-330
  wolt:{n:"Wolt", col:"#009DE0", url:"https://wolt.com/kk/kaz/almaty"}
-331
 };
-332
 /* Per store: [service, fee ₸, time (min), minimum order ₸, fee tiers [[from ₸, fee ₸]], basket discount tiers [[from ₸, %]]] */
-333
 const DELIV = {
-334
  magnum: [["pickup",0,"",0,[],[[15000,3]]],["own",690,"60–90",3000,[[10000,0]],[]],["wolt",590,"35–50",2000,[[8000,295],[12000,0]],[]],["yandex",490,"30–45",2500,[[9000,0]],[]]],
-335
  small:  [["pickup",0,"",0,[],[]],["wolt",490,"25–40",1500,[[7000,0]],[]],["glovo",590,"30–45",1500,[[6000,295],[10000,0]],[]],["yandex",550,"30–40",2000,[[8000,0]],[[12000,5]]]],
-336
  toimart:[["pickup",0,"",0,[],[[10000,2]]],["wolt",450,"30–40",2000,[[6000,0]],[]],["glovo",550,"35–50",2000,[[8000,0]],[]]],
-337
  galmart:[["pickup",0,"",0,[],[]],["glovo",790,"40–60",3000,[[10000,395],[15000,0]],[]],["yandex",690,"35–50",3000,[[12000,0]],[[20000,5]]],["own",990,"90–120",5000,[[15000,0]],[]]],
-338
  local:  [["pickup",0,"",0,[],[]],["own",300,"20–40",2000,[[5000,0]],[]]]
-339
 };
-340
 /* Promotions: product, store, discount %, ends in N days from PRICE_DATE */
-341
 const PROMOS = [["milk","small",15,5],["chicken","toimart",20,3],["butter","magnum",18,6],["banana","galmart",25,2],["eggs","magnum",12,4],["tea","small",30,7],["cucumber","toimart",15,2],["cheese","galmart",20,5]];
-342
 /* Recent price drops (not promotions): product, store, old price was N % higher, N days ago */
-343
 const DROPS = [["potato","small",12,1],["rice","toimart",8,2],["oil","magnum",10,1],["apple","local",9,3]];
-344
 const ORIG = {almaty:["Алматы обл.","Алматинская обл.","Almaty region"],kostanay:["Қостанай обл.","Костанайская обл.","Kostanay region"],east:["Шығыс Қазақстан","Восточный Казахстан","East Kazakhstan"],kyzyl:["Қызылорда обл.","Кызылординская обл.","Kyzylorda region"],turk:["Түркістан обл.","Туркестанская обл.","Turkistan region"],kz:["Қазақстан","Казахстан","Kazakhstan"],local:["Алматы қ. наубайханасы","Пекарня г. Алматы","Almaty bakery"],ru:["Ресей","Россия","Russia"],uz:["Өзбекстан","Узбекистан","Uzbekistan"],india:["Үндістан","Индия","India"],kenya:["Кения","Кения","Kenya"],ecuador:["Эквадор","Эквадор","Ecuador"]};
-345
 const CATS = {all:["Барлығы","Все","All"],dairy:["Сүт өнімдері","Молочное","Dairy"],bakery:["Нан","Хлеб","Bakery"],grocery:["Бакалея","Бакалея","Pantry"],meat:["Ет","Мясо","Meat"],veg:["Көкөніс, жеміс","Овощи, фрукты","Fruit & veg"],kids:["Балаларға","Детское","Kids"]};
-346
 const CATCOL = {dairy:"#4C8FD5",bakery:"#C98A3A",grocery:"#7A8F3C",meat:"#C2412D",veg:"#2F9D5A",kids:"#D9708E"};
-347
 const T = {
-348
  tabList:["Себет","Корзина","Basket"],tabStores:["Дүкендер","Магазины","Stores"],tabPromos:["Акциялар","Акции","Deals"],tabAlerts:["Хабарлама","Уведомления","Alerts"],
-349
  title:["Тізіміңізді жасаңыз — қай дүкенде арзан екенін көрсетеміз","Соберите список — покажем, где дешевле","Make your list — we show where it costs less"],
-350
  sub:["5 дүкен, бағалар, жарамдылық мерзімі және акциялар бір жерде.","5 магазинов, цены, сроки годности и акции в одном месте.","5 stores, prices, expiry dates and deals in one place."],
-351
- sample:["Прототип: бағалар, мерзімдер, шыққан жері және жеткізу шарттары әзірге үлгі ретінде көрсетілген.","Прототип: цены, сроки, происхождение и условия доставки пока показаны как пример.","Prototype: prices, dates, origins and delivery terms are sample values for now."],
-352
  live:["тікелей жаңарту","живое обновление","live update"],liveAt:["Бағалар жаңартылды: {x}","Цены обновлены: {x}","Prices updated: {x}"],liveOff:["Бағалар дүкендерден жиналады","Цены собираются из магазинов","Prices collected from stores"],
-353
  welcome:["PriceBasket-ке қош келдіңіз","Добро пожаловать в PriceBasket","Welcome to PriceBasket"],welcomeS:["Тіркеліңіз — тізіміңіз, тапсырыстарыңыз және хабарламаларыңыз сақталады.","Зарегистрируйтесь — список, заказы и уведомления сохранятся.","Sign up to keep your list, orders and alerts."],
-354
  signUp:["Тіркелу","Регистрация","Sign up"],signIn:["Кіру","Войти","Sign in"],name:["Атыңыз","Ваше имя","Your name"],phone:["Телефон нөміріңіз","Номер телефона","Phone number"],
-355
  consent:["Атым мен нөмірімді осы студенттік зерттеуде пайдалануға келісемін","Согласен(на) на использование имени и номера в этом студенческом исследовании","I agree that my name and number are used in this student study"],
-356
  errName:["Атыңызды жазыңыз","Введите имя","Enter your name"],errPhone:["Нөмірді толық жазыңыз: +7 және 10 сан","Введите номер полностью: +7 и 10 цифр","Enter the full number: +7 and 10 digits"],errConsent:["Келісім белгісін қойыңыз","Отметьте согласие","Please tick the consent box"],
-357
  guest:["Пайдаланушы","Пользователь","User"],language:["Тіл","Язык","Language"],myOrders:["Менің тапсырыстарым","Мои заказы","My orders"],noOrders:["Әзірге тапсырыс жоқ","Заказов пока нет","No orders yet"],logout:["Шығу","Выйти","Sign out"],
-358
  support:["Қолдау қызметі","Служба поддержки","Support"],supportS:["Әдетте 15 минут ішінде жауап береміз","Обычно отвечаем в течение 15 минут","We usually reply within 15 minutes"],
-359
  hello:["Сәлем{n}! Қалай көмектесе аламыз? Төмендегі сұрақтардың бірін таңдаңыз немесе өзіңіз жазыңыз.","Здравствуйте{n}! Чем помочь? Выберите вопрос ниже или напишите свой.","Hi{n}! How can we help? Pick a question below or type your own."],
-360
  typeMsg:["Хабарлама жазыңыз…","Напишите сообщение…","Type a message…"],
-361
  fqPrice:["Бағалар қаншалықты жаңа?","Насколько свежие цены?","How fresh are the prices?"],fqPriceA:["Бағалар дүкендерден үнемі жиналады, жоғарыда соңғы жаңарту уақыты көрсетілген. Сөредегі баға басқаша болса, бізге жазыңыз — тексереміз.","Цены регулярно собираются из магазинов, время последнего обновления указано вверху. Если на полке другая цена — напишите нам, проверим.","Prices are collected from stores regularly; the last update time is shown at the top. If the shelf price differs, tell us and we will check."],
-362
  fqDeliv:["Жеткізу қалай жұмыс істейді?","Как работает доставка?","How does delivery work?"],fqDelivA:["Біз әр дүкен үшін ең арзан жеткізу қызметін таңдаймыз (Wolt, Glovo, Яндекс Еда немесе дүкеннің өз жеткізуі). Тапсырыс сомасы көбейсе, жеткізу арзандайды немесе тегін болады.","Мы выбираем самую дешёвую доставку для каждого магазина (Wolt, Glovo, Яндекс Еда или доставка магазина). Чем больше сумма, тем дешевле или бесплатнее доставка.","We pick the cheapest delivery for each store (Wolt, Glovo, Yandex Eda or the store's own). Bigger orders get cheaper or free delivery."],
-363
  fqPay:["Төлем қауіпсіз бе?","Безопасна ли оплата?","Is payment safe?"],fqPayA:["Төлем Kaspi QR, банк картасы немесе Apple/Google Pay арқылы банк жағында өтеді, карта деректерін біз сақтамаймыз. Қазір сайт тест режимінде: ақша алынбайды.","Оплата проходит на стороне банка: Kaspi QR, карта или Apple/Google Pay; данные карты мы не храним. Сейчас сайт в тестовом режиме: деньги не списываются.","Payment happens on the bank's side (Kaspi QR, card, Apple/Google Pay); we never store card data. The site is in test mode now: no money is taken."],
-364
  fqReturn:["Тапсырысты қалай болдырмаймын?","Как отменить заказ?","How do I cancel an order?"],fqReturnA:["Профильдегі «Менің тапсырыстарым» бөлімінен тапсырыс нөмірін жазып жіберіңіз — оператор болдырмайды және ақшаны қайтарады.","Напишите номер заказа из раздела «Мои заказы» в профиле — оператор отменит заказ и вернёт деньги.","Send the order number from My orders in your profile; an operator will cancel it and refund you."],
-365
  fqOp:["Оператормен сөйлесу","Связаться с оператором","Talk to an operator"],fqOpA:["Хабарламаңыз операторға жіберілді. Жылдам жауап үшін: Telegram {t} немесе {p}.","Сообщение передано оператору. Быстрее всего: Telegram {t} или {p}.","Your message was passed to an operator. Fastest: Telegram {t} or {p}."],
-366
  orderPay:["Тапсырыс беру және төлеу","Оформить и оплатить","Order and pay"],checkout:["Тапсырысты рәсімдеу","Оформление заказа","Checkout"],pcs:["тауар","товаров","items"],
-367
  addrD:["Жеткізу мекенжайы","Адрес доставки","Delivery address"],pickAt:["Алып кету орны","Пункт самовывоза","Pickup point"],when:["Уақыты","Время","When"],
-368
  slotNow:["Қазір","Сейчас","Now"],slot1:["18:00–19:00","18:00–19:00","18:00–19:00"],slot2:["20:00–21:00","20:00–21:00","20:00–21:00"],slotTom:["Ертең таңертең","Завтра утром","Tomorrow morning"],slot30:["30 минуттан соң","Через 30 минут","In 30 minutes"],slot60:["1 сағаттан соң","Через 1 час","In 1 hour"],slotEve:["Кешке","Вечером","This evening"],
-369
  payWith:["Төлем тәсілі","Способ оплаты","Payment method"],payCard:["Банк картасы","Банковская карта","Bank card"],payCashD:["Курьерге қолма-қол","Наличными курьеру","Cash to courier"],payCashP:["Дүкенде төлеу","Оплата в магазине","Pay at the store"],
-370
  payX:["Төлеу · {x}","Оплатить · {x}","Pay · {x}"],placeOrder:["Тапсырыс беру","Оформить заказ","Place order"],needAddr:["Жеткізу мекенжайын жазыңыз","Укажите адрес доставки","Enter a delivery address"],
-371
  testNote:["Тест режимі: ақша алынбайды, тапсырыс дүкенге жіберілмейді.","Тестовый режим: деньги не списываются, заказ не передаётся в магазин.","Test mode: no money is taken and the order is not sent to the store."],
-372
  paid:["Тапсырыс қабылданды!","Заказ принят!","Order placed!"],etaD:["Жеткізу уақыты: {x} мин","Доставка: {x} мин","Delivery: {x} min"],etaP:["30 минуттан соң алып кетуге дайын","Будет готово к выдаче через 30 минут","Ready for pickup in 30 minutes"],
-373
  testDone:["Бұл тест тапсырысы: төлем жүргізілген жоқ. Қатысқаныңызға рахмет — бұл бізге сервисті жасауға көмектеседі.","Это тестовый заказ: оплата не проводилась. Спасибо за участие — это помогает нам создать сервис.","This is a test order: no payment was made. Thank you, this helps us build the service."],doneB:["Жақсы","Хорошо","Done"],
-374
  tfHalal:["Халал","Халал","Halal"],tfKids:["Балаларға","Детям","For kids"],tfSugar:["Қантсыз","Без сахара","Sugar-free"],
-375
  tVoice:["Дауыспен","Голосом","Voice"],tReceipt:["Чек","Чек","Receipt"],tScan:["Штрихкод","Штрихкод","Barcode"],tRepeat:["Тізімді қайталау","Повторить список","Repeat list"],tShare:["Отбасымен бөлісу","Поделиться с семьёй","Share with family"],
-376
  repeatOk:["Өткен тізім қайталанды: {n} тауар","Прошлый список повторён: {n} товаров","Last list repeated: {n} items"],noLast:["Әзірге сақталған тізім жоқ — алдымен бағаны салыстырыңыз","Пока нет сохранённого списка — сначала сравните цены","No saved list yet — compare prices once first"],
-377
  shareH:["Тізімді отбасымен бөлісу","Поделиться списком с семьёй","Share the list with your family"],shareP:["Сілтемені ашқан адам тізімді өз себетіне қоса алады.","Кто откроет ссылку, сможет добавить список в свою корзину.","Whoever opens the link can add the list to their basket."],
-378
  copy:["Сілтемені көшіру","Копировать ссылку","Copy link"],copied:["Сілтеме көшірілді","Ссылка скопирована","Link copied"],emptyList:["Алдымен тізімге тауар қосыңыз","Сначала добавьте товары в список","Add items to the list first"],
-379
  gotList:["Отбасыңыз тізім жіберді: {n} тауар","Семья прислала список: {n} товаров","Your family sent a list: {n} items"],addIt:["Қосу","Добавить","Add"],no:["Жоқ","Нет","No"],
-380
  voiceH:["Тізімді дауыспен айтыңыз","Продиктуйте список","Say your list"],voiceP:["Мысалы: «сүт екі, нан, жұмыртқа». Немесе төменге жазыңыз.","Например: «молоко два, хлеб, яйца». Или напишите ниже.","For example: “milk two, bread, eggs”. Or type it below."],
-381
  listen:["Тыңдап тұрмын…","Слушаю…","Listening…"],micB:["Сөйлеу","Говорить","Speak"],noMic:["Бұл браузер дауысты танымайды — тізімді жазыңыз","Браузер не распознаёт голос — напишите список","This browser can't recognise speech — type the list"],
-382
  voicePh:["сүт 2, нан, жұмыртқа, банан","молоко 2, хлеб, яйца, бананы","milk 2, bread, eggs, bananas"],addList:["Тізімге қосу","Добавить в список","Add to list"],
-383
  added2:["Қосылды: {x}","Добавлено: {x}","Added: {x}"],notFound:["Табылмады: {x}","Не найдено: {x}","Not found: {x}"],
-384
  rcH:["Чек арқылы бағаны жаңарту","Обновить цены по чеку","Update prices from a receipt"],rcP:["Чекті суретке түсіріңіз — бағаларды танып, тексеруге жібереміз. Бұл басқа отбасыларға көмектеседі.","Сфотографируйте чек — распознаем цены и отправим на проверку. Это поможет другим семьям.","Take a photo of the receipt — we read the prices and send them for review. It helps other families."],
-385
  rcPhoto:["Чекті суретке түсіру","Сфотографировать чек","Photo of receipt"],rcStore:["Қай дүкен?","Какой магазин?","Which store?"],reading:["Чек оқылып жатыр…","Читаем чек…","Reading the receipt…"],
-386
  rcFound:["Танылған бағалар — тексеріп, түзетіңіз:","Распознанные цены — проверьте и исправьте:","Recognised prices — check and correct:"],rcNone:["Бағалар танылмады — қолмен қосыңыз:","Цены не распознаны — добавьте вручную:","No prices recognised — add them by hand:"],
-387
  rcAdd:["+ Баға қосу","+ Добавить цену","+ Add a price"],rcSend:["Тексеруге жіберу","Отправить на проверку","Send for review"],rcThanks:["Рахмет! {n} баға тексеруден кейін жаңарады.","Спасибо! {n} цен обновятся после проверки.","Thanks! {n} prices will update after review."],
-388
  scanH:["Штрихкодты сканерлеу","Сканировать штрихкод","Scan a barcode"],scanP:["Дүкенде тауардың штрихкодын суретке түсіріңіз — басқа дүкендердегі бағасын көрсетеміз.","Сфотографируйте штрихкод товара в магазине — покажем цены в других магазинах.","Take a photo of a product barcode in the store — we show its price in other stores."],
-389
  scanPhoto:["Штрихкодты суретке түсіру","Сфотографировать штрихкод","Photo of barcode"],orCode:["немесе кодты енгізіңіз","или введите код","or type the code"],find:["Іздеу","Найти","Find"],
-390
  noCode:["Код танылмады — сандарды енгізіңіз","Код не распознан — введите цифры","Code not recognised — type the digits"],unknownCode:["Бұл тауар әзірге базада жоқ. Чек арқылы бағасын хабарлай аласыз.","Этого товара пока нет в базе. Можно сообщить цену через чек.","This product is not in the base yet. You can report its price with a receipt."],
-391
  histH:["Баға тарихы · 8 апта","История цены · 8 недель","Price history · 8 weeks"],realDeal:["{s}: нақты жеңілдік — 8 аптадағы ең төменгі бағадан арзан","{s}: настоящая скидка — дешевле минимума за 8 недель","{s}: real discount — below the 8-week low"],fakeDeal:["{s}: «акция» әдеттегі бағаға жақын","{s}: «акция» близка к обычной цене","{s}: the “deal” is close to the usual price"],
-392
  modeP:["Өзім барамын","Сам заберу","Pick up"],modeD:["Жеткізу","Доставка","Delivery"],deliveryH:["Жеткізу және алып кету","Доставка и самовывоз","Delivery and pickup"],
-393
  goods:["Тауарлар","Товары","Items"],discount:["Жеңілдік","Скидка","Discount"],totalL:["Барлығы","Итого","Total"],free:["тегін","бесплатно","free"],
-394
  eta:["{x} мин","{x} мин","{x} min"],ready:["30 мин ішінде дайын","Готово через 30 мин","Ready in 30 min"],order:["Тапсырыс беру","Заказать","Order"],via:["{x} арқылы тапсырыс","Заказать через {x}","Order via {x}"],
-395
  bestTag:["Тиімді","Выгодно","Best"],noOpt:["Ең аз тапсырысқа жетпейді","Не хватает до мин. заказа","Below minimum order"],
-396
  nextFee:["Тағы {x} қосыңыз — жеткізу {y}","Добавьте ещё {x} — доставка {y}","Add {x} more — delivery {y}"],
-397
  nextDisc:["Тағы {x} қосыңыз — −{y}% жеңілдік","Добавьте ещё {x} — скидка −{y}%","Add {x} more — get −{y}% off"],
-398
  addMore:["тағы {x}","ещё {x}","{x} more"],minOrder:["ең аз тапсырыс {x}","мин. заказ {x}","min. order {x}"],
-399
  freeFrom:["{x}-ден бастап тегін","бесплатно от {x}","free from {x}"],tierFrom:["{x}-ден бастап {y}","от {x} — {y}","{y} from {x}"],discFrom:["{x}-ден бастап −{y}%","от {x} — скидка −{y}%","−{y}% from {x}"],
-400
  gotFree:["Жеткізу тегін болды","Доставка стала бесплатной","Delivery is now free"],gotCheaper:["Жеткізу арзандады","Доставка подешевела","Delivery got cheaper"],
-401
  search:["Өнім іздеу","Поиск товара","Search products"],none:["Ештеңе табылмады","Ничего не найдено","Nothing found"],
-402
  from:["бастап","от","from"],compare:["Бағаны салыстыру","Сравнить цены","Compare prices"],
-403
  local:["Үй жанындағы дүкен","Магазин у дома","Corner shop"],
-404
  edit:["Тізімді өзгерту","Изменить список","Edit list"],cheapest:["Ең арзан жалпы сома","Самый низкий итог","Lowest total"],
-405
  budget:["Бюджет, ₸","Бюджет, ₸","Budget, ₸"],
-406
  fitsN:["{n} дүкенде бюджетке жетеді","Хватит в магазинах: {n}","Fits your budget in {n} stores"],
-407
  fitsNone:["Бюджет ешбір дүкенде толық жетпейді","Бюджета не хватает ни в одном магазине","Budget is not enough in any store"],
-408
  saveX:["{x} үнемдейсіз","Экономия {x}","Save {x}"],
-409
  fit:["Жетеді · {x} қалады","Хватит · останется {x}","Fits · {x} left"],nofit:["{x} жетпейді","Не хватает {x}","{x} short"],
-410
  partial:["Осы бюджетке мұнда {n} тауар аласыз: {x}","На этот бюджет здесь купите {n} товаров: {x}","With this budget you can buy {n} items here: {x}"],
-411
  byStore:["Дүкендер бойынша","По магазинам","By store"],byItem:["Өнімдер бойынша","По товарам","By item"],item:["Өнім","Товар","Item"],
-412
  missing:["Жоқ: {x}","Нет: {x}","Not stocked: {x}"],
-413
  mix:["Аралас себет: әр өнімді ең арзан жерден алсаңыз — {n} дүкен","Смешанная корзина: каждый товар там, где дешевле — {n} магазина","Mixed basket: each item where it is cheapest — {n} stores"],
-414
  storesH:["Алматыдағы дүкендер","Магазины в Алматы","Stores in Almaty"],storesS:["Бағасы мен мекенжайын салыстырыңыз, 2GIS-те ашыңыз.","Сравните цены и адреса, откройте в 2GIS.","Compare prices and addresses, open in 2GIS."],
-415
  scheme:["Схема · нақты орны 2GIS-те","Схема · точное место в 2GIS","Schematic · exact place in 2GIS"],
-416
  open2gis:["2GIS-те ашу","Открыть в 2GIS","Open in 2GIS"],route:["Маршрут","Маршрут","Route"],
-417
  basketHere:["Сіздің себетіңіз мұнда: {x}","Ваша корзина здесь: {x}","Your basket here: {x}"],
-418
  yourShop:["Өз дүкеніңіздің мекенжайы","Адрес вашего магазина","Your shop's address"],addrPh:["Мысалы: Сатпаев к., 90","Например: ул. Сатпаева, 90","e.g. Satpayev St, 90"],save:["Сақтау","Сохранить","Save"],
-419
  suggestH:["Дүкеніңіз тізімде жоқ па?","Нет вашего магазина?","Your store is missing?"],suggestP:["Атауын жазыңыз — келесі аптада бағасын қосуға тырысамыз.","Напишите название — постараемся добавить цены на следующей неделе.","Tell us its name — we will try to add its prices next week."],suggestB:["Ұсыну","Предложить","Suggest"],suggestPh:["Дүкен атауы мен мекенжайы","Название и адрес магазина","Store name and address"],
-420
  promosH:["Осы аптадағы акциялар","Акции этой недели","Deals this week"],promosS:["Бақылау батырмасын басыңыз — баға түссе хабарлаймыз.","Нажмите «следить» — сообщим, когда цена снизится.","Tap watch — we will tell you when the price drops."],
-421
  until:["{d} дейін","до {d}","until {d}"],drop:["Баға түсті","Цена снизилась","Price dropped"],
-422
  alertsH:["Хабарламалар","Уведомления","Alerts"],alertsS:["Бақылаудағы өнімдердің бағасы түскенде және акция басталғанда.","Когда цена на отслеживаемые товары падает или начинается акция.","When a watched item drops in price or goes on sale."],
-423
  noWatch:["Әзірге ештеңе бақыланбайды. Өнім карточкасында немесе «Акциялар» бөлімінде қоңырауды басыңыз.","Пока ничего не отслеживается. Нажмите колокольчик в карточке товара или в «Акциях».","Nothing watched yet. Tap the bell on a product or in Deals."],
-424
  nPromo:["{p}: {s} дүкенінде −{d}% акция, {o} → {n}","{p}: акция −{d}% в {s}, {o} → {n}","{p}: −{d}% deal at {s}, {o} → {n}"],
-425
  nDrop:["{p}: {s} дүкенінде баға түсті, {o} → {n}","{p}: в {s} цена снизилась, {o} → {n}","{p}: price dropped at {s}, {o} → {n}"],
-426
  daysAgo:["{n} күн бұрын","{n} дн. назад","{n} days ago"],today:["бүгін","сегодня","today"],
-427
  pushB:["Телефонға хабарлама қосу","Включить уведомления на телефон","Turn on phone notifications"],pushOk:["Хабарламалар қосылды","Уведомления включены","Notifications turned on"],pushNo:["Браузер рұқсат бермеді — хабарламалар осы бетте көрінеді","Браузер не разрешил — уведомления будут на этой странице","The browser did not allow it — alerts will show on this page"],
-428
  premH:["Жеке акциялар дайджесті","Личный дайджест акций","Personal deals digest"],premP:["Апта сайын: тізіміңіздегі өнімдердің барлық жеңілдігі және бюджетке ең тиімді дүкен.","Каждую неделю: все скидки на товары из вашего списка и лучший магазин под бюджет.","Every week: all discounts on your list and the best store for your budget."],
-429
  premB:["Алдын ала тапсырыс — {p}/ай","Предзаказ — {p}/мес","Pre-order — {p}/month"],
-430
  fake:["Рахмет! Бұл функция әлі әзірленуде, төлем алынбайды. Іске қосылғанда хабарлайық па?","Спасибо! Функция ещё в разработке, оплата не списывается. Сообщить о запуске?","Thank you! This feature is still in development and no payment is taken. Shall we tell you when it launches?"],
-431
  contactL:["Телефон немесе Telegram (міндетті емес)","Телефон или Telegram (необязательно)","Phone or Telegram (optional)"],notify:["Хабарлаңыз","Сообщите мне","Notify me"],skip:["Жоқ, рахмет","Нет, спасибо","No, thanks"],thanks:["Рахмет! Іске қосылғанда хабарлаймыз.","Спасибо! Сообщим о запуске.","Thanks! We will let you know."],
-432
  price:["Бағасы","Цена","Price"],arrived:["Дүкенге келді","Поступил","Arrived"],origin:["Қайдан","Откуда","Origin"],made:["Өндірілген / жиналған","Произведено / собрано","Made / harvested"],best:["Жарамдылық мерзімі","Годен до","Best before"],
-433
  daysLeft:["{n} күн қалды","осталось {n} дн.","{n} days left"],watch:["Бақылау","Следить","Watch"],watching:["Бақылауда","Отслеживается","Watching"],notSold:["Сатылмайды","Нет в продаже","Not stocked"],
-434
  added:["Бақылауға қосылды","Добавлено в отслеживание","Added to watch list"],sent:["Рахмет! Ұсынысыңыз жіберілді","Спасибо! Предложение отправлено","Thanks! Suggestion sent"],
-435
 };
-436
 /* ================================================================== */
-437
 const LI = {kz:0,ru:1,en:2};
-438
 const $ = id => document.getElementById(id);
-439
 const ls = (k,v) => { try { if (v===undefined) return localStorage.getItem(k); localStorage.setItem(k,v); } catch(e) { return null; } };
-440
 const lj = (k,d) => { try { return JSON.parse(ls(k)) ?? d; } catch(e) { return d; } };
-441
 let mode = ls("pb_mode") || "pickup";
-442
 let lang = ls("pb_lang") || "kz", cat = "all", q = "", view = "list", mapSel = 0;
-443
 let qty = lj("pb_list",{}), watch = new Set(lj("pb_watch",[])), budget = Number(ls("pb_budget")) || 0, localAddr = ls("pb_local") || "";
-444
 const tx = (k,r={}) => T[k][LI[lang]].replace(/\{(\w)\}/g,(_,n)=>r[n]);
-445
 const esc = s => String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-446
 const fmt = n => Math.round(n).toLocaleString("ru-RU").replace(/[\s,]/g,"\u00A0") + "\u00A0₸";
-447
 const nm = p => p[2+LI[lang]];
-448
 const sName = s => s.name || tx("local");
-449
 const sAddr = s => s.id==="local" ? localAddr : s.addr;
-450
 const PD = new Date(CONFIG.PRICE_DATE+"T12:00:00");
-451
 const dAdd = n => new Date(PD.getTime()+n*864e5);
-452
 const dFmt = d => String(d.getDate()).padStart(2,"0")+"."+String(d.getMonth()+1).padStart(2,"0")+"."+d.getFullYear();
-453
 const dShort = d => String(d.getDate()).padStart(2,"0")+"."+String(d.getMonth()+1).padStart(2,"0");
-454
 const rnd = s => { let h=2166136261; for (const c of s) { h^=c.charCodeAt(0); h=Math.imul(h,16777619); } return ((h>>>0)%10000)/10000; };
-455
 const r5 = n => Math.round(n/5)*5;
-456
 const byId = id => P.find(p=>p[0]===id);
-457
 
-458
 /* ---------- price model ---------- */
-459
 const promoOf = (pid,sid) => PROMOS.find(x=>x[0]===pid && x[1]===sid);
-460
 let LIVE = lj("pb_live",null), liveAt = ls("pb_live_at") || "", liveDrops = [];
-461
 function basePrice(p,s){
-462
   if (LIVE && LIVE[p[0]] && s.id in LIVE[p[0]]) return LIVE[p[0]][s.id];
-463
   if ((UNAVAILABLE[s.id]||[]).includes(p[0])) return null; return r5(p[6]*s.k*(0.96+0.08*rnd(p[0]+s.id))); }
-464
 function parseCSV(t){
-465
   const cells = r => { const out=[]; let cur="", q=false; for (const ch of r) { if (ch==='"') q=!q; else if (ch==="," && !q) { out.push(cur.trim()); cur=""; } else cur+=ch; } out.push(cur.trim()); return out; };
-466
   const rows = t.trim().split(/\r?\n/).map(cells);
-467
   const head = rows.shift().map(h=>h.toLowerCase()), out = {};
-468
   rows.forEach(r => { const id=r[0]; if (!byId(id)) return; out[id] = {};
-469
     head.forEach((h,i) => { if (i && STORES.some(st=>st.id===h)) { const v=r[i]; out[id][h] = (!v||v==="-") ? null : Number(String(v).replace(/[^\d]/g,"")); } }); });
-470
   return out;
-471
 }
-472
 async function loadPrices(){
-473
   if (!CONFIG.PRICES_URL) return;
-474
   try {
-475
     const res = await fetch(CONFIG.PRICES_URL + (CONFIG.PRICES_URL.includes("?")?"&":"?") + "t=" + Date.now());
-476
     if (!res.ok) return;
-477
     const fresh = parseCSV(await res.text()); if (!Object.keys(fresh).length) return;
-478
     if (LIVE) Object.keys(fresh).forEach(id => Object.keys(fresh[id]).forEach(st => { const a=LIVE[id]&&LIVE[id][st], b=fresh[id][st];
-479
       if (a!=null && b!=null && b<a) liveDrops.unshift({id,st,o:a,n:b,at:Date.now()}); }));
-480
     LIVE = fresh; liveAt = new Date().toISOString(); ls("pb_live",JSON.stringify(LIVE)); ls("pb_live_at",liveAt);
-481
     const w = liveDrops.find(d=>watch.has(d.id)); if (w) toast(tx("nDrop",{p:nm(byId(w.id)),s:sName(STORES.find(x=>x.id===w.st)),o:fmt(w.o),n:fmt(w.n)}));
-482
     track("prices_loaded",{items:Object.keys(fresh).length}); if (!sheetOpen()) render();
-483
   } catch(e) {}
-484
 }
-485
 function price(p,s){ const b = basePrice(p,s); if (b==null) return null; const pr = promoOf(p[0],s.id); return pr ? r5(b*(1-pr[2]/100)) : b; }
-486
 function facts(p,s){
-487
   const arr = Math.floor(rnd("a"+p[0]+s.id)*3);
-488
   const fresh = p[7] <= 30;
-489
   const made = arr + (fresh ? Math.floor(rnd("m"+p[0]+s.id)*2) : 10+Math.floor(rnd("m"+p[0]+s.id)*Math.min(90,p[7]/3)));
-490
   const keys = p[8], ok = keys[Math.floor(rnd("o"+p[0]+s.id)*keys.length)];
-491
   const left = p[7]-made;
-492
   return {arrived:dAdd(-arr), made:dAdd(-made), best:dAdd(p[7]-made), left, pct:Math.max(0,Math.min(1,left/p[7])), origin:ORIG[ok][LI[lang]]};
-493
 }
-494
 const minPrice = p => Math.min(...STORES.map(s=>price(p,s)).filter(v=>v!=null));
-495
 const hasPromo = p => PROMOS.some(x=>x[0]===p[0]);
-496
 
-497
 /* ---------- tracking ---------- */
-498
 let sid = ls("pb_sid"); const returning = !!sid;
-499
 if (!sid) { sid = Math.random().toString(36).slice(2,10); ls("pb_sid",sid); }
-500
 function track(event, extra={}) {
-501
   const ev = {t:new Date().toISOString(), sid, event, lang, returning, ...extra};
-502
   const log = lj("pb_log",[]); log.push(ev); ls("pb_log", JSON.stringify(log.slice(-800)));
-503
   if (CONFIG.ENDPOINT) { try { fetch(CONFIG.ENDPOINT,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain"},body:JSON.stringify(ev)}).catch(()=>{}); } catch(e) {} }
-504
 }
-505
 function toast(m){ const t=$("toast"); t.textContent=m; t.classList.add("on"); clearTimeout(t._h); t._h=setTimeout(()=>t.classList.remove("on"),2200); }
-506
 const save = () => { ls("pb_list",JSON.stringify(qty)); ls("pb_watch",JSON.stringify([...watch])); };
-507
 
-508
 /* ---------- notifications model ---------- */
-509
 function notifs(){
-510
   const out = [];
-511
   PROMOS.forEach(([pid,s,d,until]) => { if (!watch.has(pid)) return; const p=byId(pid), st=STORES.find(x=>x.id===s), o=basePrice(p,st); if (o==null) return;
-512
     out.push({kind:"promo",ago:Math.floor(rnd("n"+pid+s)*3),text:tx("nPromo",{p:nm(p),s:sName(st),d,o:fmt(o),n:fmt(price(p,st))}),sub:tx("until",{d:dShort(dAdd(until))})}); });
-513
   DROPS.forEach(([pid,s,up,ago]) => { if (!watch.has(pid)) return; const p=byId(pid), st=STORES.find(x=>x.id===s), n=price(p,st); if (n==null) return;
-514
     out.push({kind:"drop",ago,text:tx("nDrop",{p:nm(p),s:sName(st),o:fmt(r5(n*(1+up/100))),n:fmt(n)}),sub:""}); });
-515
   liveDrops.forEach(d => { if (!watch.has(d.id)) return; const p=byId(d.id), st=STORES.find(x=>x.id===d.st);
-516
     out.push({kind:"drop",ago:0,text:tx("nDrop",{p:nm(p),s:sName(st),o:fmt(d.o),n:fmt(d.n)}),sub:tx("live")}); });
-517
   return out.sort((a,b)=>a.ago-b.ago);
-518
 }
-519
 
-520
 /* ---------- icons ---------- */
-521
 const I = {
-522
  basket:'<path d="M4 10h16l-1.8 9.2a1 1 0 0 1-1 .8H6.8a1 1 0 0 1-1-.8z"/><path d="M9 10l3-6 3 6"/>',
-523
  pin:'<path d="M12 21s7-6.2 7-11.5A7 7 0 0 0 5 9.5C5 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/>',
-524
  tag:'<path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="8" r="1.5"/>',
-525
  bell:'<path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20a2 2 0 0 0 4 0"/>',
-526
  down:'<path d="M12 4v15M6 13l6 6 6-6"/>',
-527
  truck:'<path d="M3 6h11v10H3zM14 9h4l3 3v4h-7"/><circle cx="7" cy="17.5" r="1.8"/><circle cx="17" cy="17.5" r="1.8"/>',
-528
  walk:'<circle cx="13" cy="4.5" r="1.8"/><path d="M10 21l2-6-2-3 1-4 4 3 3 1M12 15l3 6M10 8l-3 3"/>',
-529
  arrow:'<path d="M5 12h14M13 6l6 6-6 6"/>',
-530
  card:'<rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M3 10h18M7 15h4"/>',
-531
  mic:'<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>',
-532
  receipt:'<path d="M6 3h12v18l-2-1.5-2 1.5-2-1.5-2 1.5-2-1.5L6 21z"/><path d="M9 8h6M9 12h6M9 16h3"/>',
-533
  barcode:'<path d="M4 5v14M7 5v14M10 5v14M14 5v14M17 5v14M20 5v14"/>',
-534
  repeat:'<path d="M17 2l3 3-3 3"/><path d="M4 11V9a4 4 0 0 1 4-4h12M7 22l-3-3 3-3"/><path d="M20 13v2a4 4 0 0 1-4 4H4"/>',
-535
  share:'<circle cx="18" cy="5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="19" r="2.5"/><path d="M8.2 10.8l7.6-4.4M8.2 13.2l7.6 4.4"/>',
-536
  chat:'<path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12h5"/>',
-537
  check:'<path d="M5 12.5l4.5 4.5L19 7.5"/>',
-538
  gift:'<path d="M4 10h16v10H4zM3 7h18v3H3zM12 7v13M12 7c-2-4-6-3-5 0M12 7c2-4 6-3 5 0"/>'
-539
 };
-540
 const svg = (k,s=22,c="currentColor") => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${I[k]}</svg>`;
-541
 const ILLU = `<svg class="illu" viewBox="0 0 128 118" aria-hidden="true"><ellipse cx="64" cy="110" rx="50" ry="6" fill="#0003"/><circle cx="44" cy="40" r="17" fill="#2F9D5A"/><path d="M44 23c2-8 8-10 12-9-2 5-6 8-12 9z" fill="#7FD49A"/><rect x="58" y="14" width="22" height="40" rx="6" fill="#F1F4EF"/><rect x="58" y="24" width="22" height="12" fill="#4C8FD5"/><circle cx="90" cy="38" r="15" fill="#F5B83D"/><circle cx="86" cy="34" r="4" fill="#fff6"/><path d="M14 52h100l-10 50a6 6 0 0 1-6 5H30a6 6 0 0 1-6-5z" fill="#E8642C"/><path d="M14 52h100l-2 10H16z" fill="#C2511F"/><g stroke="#fff5" stroke-width="3" stroke-linecap="round"><path d="M40 70v26M56 70v26M72 70v26M88 70v26"/></g><rect x="78" y="58" width="40" height="22" rx="6" fill="#F1F4EF" transform="rotate(-10 98 69)"/><text x="98" y="74" font-family="Unbounded,sans-serif" font-size="10" font-weight="700" fill="#123129" text-anchor="middle" transform="rotate(-10 98 69)">−20%</text></svg>`;
-542
 
-543
 /* ---------- views ---------- */
-544
 function vList(){
-545
   const s = q.trim().toLowerCase();
-546
   const rows = P.filter(p => (cat==="all"||p[1]===cat) && (!tagF || TAGS[tagF].includes(p[0])) && (!s || [p[2],p[3],p[4]].some(n=>n.toLowerCase().includes(s))));
-547
   const last = lj("pb_last",null);
-548
   const tools = [["voice","mic","tVoice"],["receipt","receipt","tReceipt"],["scan","barcode","tScan"],["repeat","repeat","tRepeat"],["share","share","tShare"]];
-549
   return `${sharedIn?`<div class="sec card shared"><strong>${esc(tx("gotList",{n:Object.keys(sharedIn).length}))}</strong><div class="btns" style="margin-top:10px"><button class="btn t" id="sharedAdd">${esc(tx("addIt"))}</button><button class="btn o" id="sharedNo">${esc(tx("no"))}</button></div></div>`:""}
-550
    <div class="tools">${tools.map(([k,ic,t])=>`<button class="tool" data-tool="${k}">${svg(ic,22)}<span>${esc(tx(t))}${k==="repeat"&&last?`<small>${Object.keys(last.q).length} · ${esc(last.d)}</small>`:""}</span></button>`).join("")}</div>
-551
    <div class="search"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="q" type="search" autocomplete="off" placeholder="${esc(tx("search"))}" value="${esc(q)}"></div>
-552
    <div class="chips" id="chips">${Object.keys(CATS).map(c=>`<button data-c="${c}" aria-pressed="${c===cat}">${esc(CATS[c][LI[lang]])}</button>`).join("")}</div>
-553
    <div class="chips tf">${[["halal","tfHalal"],["kids","tfKids"],["sugarfree","tfSugar"]].map(([k,t])=>`<button data-tf="${k}" aria-pressed="${tagF===k}">${tagF===k?"✓ ":""}${esc(tx(t))}</button>`).join("")}</div>
-554
    <div class="list" id="list">${rows.length ? rows.map(p => { const n=qty[p[0]]||0;
-555
      const ctl = n ? `<div class="step"><button data-d="-1" data-id="${p[0]}" aria-label="−">−</button><span>${n}</span><button data-d="1" data-id="${p[0]}" aria-label="+">+</button></div>` : `<button class="add" data-d="1" data-id="${p[0]}" aria-label="+ ${esc(nm(p))}">+</button>`;
-556
      return `<div class="row"><div class="ico" style="background:${CATCOL[p[1]]}">${esc(nm(p)[0])}</div><button class="nm" data-open="${p[0]}"><strong>${esc(nm(p))}${hasPromo(p)?'<span class="tag">%</span>':""}</strong><small>${esc(p[5])} · ${esc(tx("from"))} <b>${fmt(minPrice(p))}</b></small></button>${ctl}</div>`; }).join("") : `<div class="empty">${esc(tx("none"))}</div>`}</div>`;
-557
 }
-558
 function hero(){
-559
   const h = $("heroMain");
-560
   if (view==="result") {
-561
     const r = compute();
-562
     const fitsN = budget ? r.res.filter(x=>!x.miss.length && x.ok && x.final<=budget).length : null;
-563
     h.innerHTML = `<button class="back" id="back">← ${esc(tx("edit"))}</button>
-564
       <div class="seg" role="group" aria-label="${esc(tx("deliveryH"))}"><button data-mode="pickup" aria-pressed="${mode==="pickup"}">${svg("walk",18)} ${esc(tx("modeP"))}</button><button data-mode="delivery" aria-pressed="${mode==="delivery"}">${svg("truck",18)} ${esc(tx("modeD"))}</button></div>
-565
       <p class="sub" style="margin-top:16px">${esc(tx("cheapest"))} · ${esc(sName(r.best.s))}${r.best.opt?" · "+esc(svcName(r.best.opt.svc)):""}</p>
-566
       <div class="big" id="bigN" data-v="${Math.round(r.best.final)}">${fmt(r.best.final)}</div>
-567
       ${r.sv>0?`<span class="pill n">${esc(tx("saveX",{x:fmt(r.sv)}))}</span>`:""}
-568
       ${fitsN==null?"":fitsN?`<span class="pill g">${esc(tx("fitsN",{n:fitsN}))}</span>`:`<span class="pill r">${esc(tx("fitsNone"))}</span>`}
-569
       <div class="budget"><label for="bud">${esc(tx("budget"))}</label><input id="bud" inputmode="numeric" placeholder="15 000" value="${budget||""}"></div>`;
-570
     return;
-571
   }
-572
   if (view==="stats") { h.innerHTML = `<h1 style="margin-top:16px">Stats</h1><p class="sub">This device only. All testers: Google Sheet.</p>`; return; }
-573
   const map = {list:["title","sub"],stores:["storesH","storesS"],promos:["promosH","promosS"],alerts:["alertsH","alertsS"]};
-574
   const [a,b] = map[view];
-575
   const live = view==="list" ? `<span class="live"><i></i>${esc(liveAt ? tx("liveAt",{x:dShort(new Date(liveAt))+" "+new Date(liveAt).toTimeString().slice(0,5)}) : tx("liveOff"))}</span>` : "";
-576
   h.innerHTML = `<div class="hgrid"${view!=="list"?' style="grid-template-columns:1fr"':""}><div><h1>${esc(tx(a))}</h1><p class="sub">${esc(tx(b))}</p>${live}</div>${view==="list"?ILLU:""}</div>`;
-577
 }
-578
 /* ---------- delivery model ---------- */
-579
 function dcalc(o, sub){
-580
   const [svc,fee,eta,min,ft,dt] = o;
-581
   if (sub < min) return {svc,ok:false,need:min-sub,min,eta,base:fee};
-582
   let f = fee; ft.forEach(([from,v]) => { if (sub>=from) f=v; });
-583
   let pct = 0; dt.forEach(([from,v]) => { if (sub>=from) pct=v; });
-584
   const disc = r5(sub*pct/100);
-585
   let next = null;
-586
   for (const [from,v] of ft) if (sub<from && v<f) { next={add:from-sub,fee:v,from}; break; }
-587
   if (!next) for (const [from,v] of dt) if (sub<from && v>pct) { next={add:from-sub,pct:v,from}; break; }
-588
   return {svc,ok:true,fee:f,base:fee,disc,pct,total:sub+f-disc,eta,next,min};
-589
 }
-590
 const optsFor = (s, sub, m=mode) => (DELIV[s.id]||[]).filter(o => m==="pickup" ? o[0]==="pickup" : o[0]!=="pickup").map(o=>dcalc(o,sub));
-591
 const bestOpt = (s, sub, m=mode) => optsFor(s,sub,m).filter(o=>o.ok).sort((a,b)=>a.total-b.total)[0] || null;
-592
 const svcName = k => { const n = SERVICES[k].n; return Array.isArray(n) ? n[LI[lang]] : n; };
-593
 const feeTxt = v => v===0 ? tx("free") : fmt(v);
-594
 function tiersTxt(o){
-595
   const [svc,fee,eta,min,ft,dt] = o, out = [];
-596
   ft.forEach(([from,v]) => out.push(v===0 ? tx("freeFrom",{x:fmt(from)}) : tx("tierFrom",{x:fmt(from),y:fmt(v)})));
-597
   dt.forEach(([from,v]) => out.push(tx("discFrom",{x:fmt(from),y:v})));
-598
   if (min) out.push(tx("minOrder",{x:fmt(min)}));
-599
   return out.join(" · ");
-600
 }
-601
 function compute(){
-602
   const chosen = P.filter(p=>qty[p[0]]);
-603
   const res = STORES.map(s => { let total=0; const miss=[]; chosen.forEach(p=>{ const v=price(p,s); v==null?miss.push(nm(p)):total+=v*qty[p[0]]; });
-604
     const opt = bestOpt(s,total); return {s,total,miss,opt,ok:!!opt,final:opt?opt.total:total}; });
-605
   const rank = (a,b) => a.miss.length-b.miss.length || (b.ok-a.ok) || a.final-b.final;
-606
   const sorted = [...res].sort(rank), best = sorted[0];
-607
   const pool = res.filter(r=>r.miss.length===best.miss.length && r.ok);
-608
   const sv = pool.length ? Math.max(...pool.map(r=>r.final)) - best.final : 0;
-609
   let mixTotal=0; const used=new Set();
-610
   chosen.forEach(p=>{ let lo=Infinity,lid=null; STORES.forEach(s=>{const v=price(p,s); if(v!=null&&v<lo){lo=v;lid=s.id;}}); mixTotal+=lo*qty[p[0]]; used.add(lid); });
-611
   return {chosen,res,sorted,best,sv,mixTotal,used:used.size};
-612
 }
-613
 function partial(r){ // what fits in budget at store r, cheapest units first
-614
   const units=[]; compute().chosen.forEach(p=>{ const v=price(p,r.s); if(v!=null) for(let i=0;i<qty[p[0]];i++) units.push([v,nm(p)]); });
-615
   units.sort((a,b)=>a[0]-b[0]); let sum=0; const got={};
-616
   for (const [v,n] of units) { if (sum+v>budget) break; sum+=v; got[n]=(got[n]||0)+1; }
-617
   const names = Object.entries(got).map(([n,c])=>c>1?`${n} ×${c}`:n);
-618
   return {n:Object.values(got).reduce((a,b)=>a+b,0), list:names.join(", ")};
-619
 }
-620
 const mono = (s,sz=36) => `<span class="mono" style="background:${s.col};width:${sz}px;height:${sz}px">${esc(sName(s)[0])}</span>`;
-621
 function optRow(s,o,isBest){
-622
   const sv = SERVICES[o.svc], link = o.svc==="pickup" ? g2(s) : sv.url;
-623
   let hint = "";
-624
   if (!o.ok) hint = `<span class="warn">${esc(tx("minOrder",{x:fmt(o.min)}))} · ${esc(tx("addMore",{x:fmt(o.need)}))}</span>`;
-625
   else if (o.next) hint = `<span class="nx">${esc(o.next.pct ? tx("nextDisc",{x:fmt(o.next.add),y:o.next.pct}) : tx("nextFee",{x:fmt(o.next.add),y:feeTxt(o.next.fee)}))}</span><span class="prog"><i style="width:${Math.min(100,Math.round((o.total-o.fee+o.disc)/o.next.from*100))}%"></i></span>`;
-626
   else if (o.ok && o.base>0 && o.fee<o.base) hint = `<span class="okh">✓ ${esc(o.fee===0?tx("gotFree"):tx("gotCheaper"))}</span>`;
-627
   else if (o.ok && o.disc) hint = `<span class="okh">✓ −${o.pct}% · −${fmt(o.disc)}</span>`;
-628
   return `<div class="opt${isBest?" on":""}"><span class="svc" style="background:${sv.col}">${svg(o.svc==="pickup"?"walk":"truck",16,sv.ink||"#fff")}</span>
-629
     <div class="od"><strong>${esc(svcName(o.svc))}${isBest?`<em>${esc(tx("bestTag"))}</em>`:""}</strong><small>${o.svc==="pickup"?esc(tx("ready")):esc(tx("eta",{x:o.eta}))} · ${esc(o.svc==="pickup"?tx("free"):(o.ok&&o.fee<o.base?`${fmt(o.base)} → ${feeTxt(o.fee)}`:feeTxt(o.ok?o.fee:o.base)))}</small>${hint}</div>
-630
     <a class="go" href="${link}" target="_blank" rel="noopener" data-dl="${s.id}:${o.svc}" aria-label="${esc(tx("order"))}">${svg("arrow",18)}</a></div>`;
-631
 }
-632
 function receipt(r){
-633
   const b = r.best, o = b.opt;
-634
   return `<div class="receipt"><div class="rh">${mono(b.s,44)}<div><strong>${esc(sName(b.s))}</strong><small>${esc(b.s.id==="local"?localAddr:b.s.addr)}</small></div></div>
-635
    <div class="rl"><span>${esc(tx("goods"))} · ${r.chosen.length}</span><b>${fmt(b.total)}</b></div>
-636
    ${o?`<div class="rl"><span>${o.svc==="pickup"?esc(svcName(o.svc)):esc(tx("modeD"))+" · "+esc(svcName(o.svc))}</span><b>${o.base>o.fee?`<s>${fmt(o.base)}</s> `:""}${feeTxt(o.fee)}</b></div>`:""}
-637
    ${o&&o.disc?`<div class="rl g"><span>${esc(tx("discount"))} −${o.pct}%</span><b>−${fmt(o.disc)}</b></div>`:""}
-638
    ${!o?`<div class="rl r"><span>${esc(tx("noOpt"))}</span></div>`:""}
-639
    <div class="rt"><span>${esc(tx("totalL"))}</span><b>${fmt(b.final)}</b></div>
-640
    ${o&&o.next?`<div class="tip">${svg("gift",18)} <span>${esc(o.next.pct ? tx("nextDisc",{x:fmt(o.next.add),y:o.next.pct}) : tx("nextFee",{x:fmt(o.next.add),y:feeTxt(o.next.fee)}))}</span></div>`:""}
-641
    ${o?`<button class="btn t" id="checkoutB" style="width:100%;margin-top:14px">${svg("card",18)} ${esc(tx("orderPay"))} · ${fmt(b.final)}</button>`:""}
-642
    <a class="btn o" style="width:100%;margin-top:8px" href="${o&&o.svc!=="pickup"?SERVICES[o.svc].url:g2(b.s)}" target="_blank" rel="noopener" data-dl="${b.s.id}:${o?o.svc:"pickup"}">${esc(o&&o.svc!=="pickup"?tx("via",{x:svcName(o.svc)}):tx("open2gis"))} ${svg("arrow",18)}</a></div>`;
-643
 }
-644
 function vResult(){
-645
   const r = compute(), worst = Math.max(...r.res.map(x=>x.final),1);
-646
   return `<div class="sec">${receipt(r)}</div>
-647
    <div class="sec"><h2>${esc(tx("byStore"))}</h2>${r.sorted.map(x=>{
-648
      let fit=""; if (budget) { if (!x.miss.length && x.ok && x.final<=budget) fit=`<div class="fit g">✓ ${esc(tx("fit",{x:fmt(budget-x.final)}))}</div>`;
-649
        else { fit=`<div class="fit r">${esc(tx("nofit",{x:fmt(Math.max(0,x.final-budget))}))}</div>`; if (x===r.best && x.final>budget) { const pt=partial(x); if (pt.n) fit+=`<div class="miss">${esc(tx("partial",{n:pt.n,x:pt.list}))}</div>`; } } }
-650
      const opts = optsFor(x.s,x.total).sort((a,b)=>(b.ok-a.ok)||(a.total-b.total));
-651
      return `<details class="store${x===r.best?" best":""}"${x===r.best?" open":""}><summary class="sh">${mono(x.s)}<span class="n">${esc(sName(x.s))}<small>${x.opt?esc(svcName(x.opt.svc))+" · "+esc(feeTxt(x.opt.fee)):esc(tx("noOpt"))}</small></span><span class="t">${fmt(x.final)}</span></summary>
-652
       <div class="track"><i style="width:${Math.round(x.final/worst*100)}%;background:${x.s.col}"></i></div>${fit}
-653
       ${x.miss.length?`<div class="miss">${esc(tx("missing",{x:x.miss.join(", ")}))}</div>`:""}
-654
       <div class="opts">${opts.map(o=>optRow(x.s,o,x.opt&&o.svc===x.opt.svc)).join("")}</div></details>`; }).join("")}
-655
     ${mode==="pickup"?`<div class="mix"><div style="flex:1;font-size:14px;font-weight:600">${esc(tx("mix",{n:r.used}))}</div><b>${fmt(r.mixTotal)}</b></div>`:""}</div>
-656
    <div class="sec"><h2>${esc(tx("byItem"))}</h2><div class="scroll"><table><thead><tr><th>${esc(tx("item"))}</th>${STORES.map(s=>`<th>${esc(sName(s))}</th>`).join("")}</tr></thead><tbody>
-657
     ${r.chosen.map(p=>{ const lo=minPrice(p); return `<tr><td>${esc(nm(p))} × ${qty[p[0]]}</td>${STORES.map(s=>{const v=price(p,s); return v==null?"<td>—</td>":`<td class="${v===lo?"lo":""}">${fmt(v*qty[p[0]])}</td>`;}).join("")}</tr>`; }).join("")}</tbody></table></div></div>
-658
    <div class="sec">${premium()}</div>`;
-659
 }
-660
 const g2 = s => `https://2gis.kz/${CONFIG.CITY}/search/${encodeURIComponent((s.name||"продукты")+" "+(sAddr(s)||""))}`;
-661
 function vStores(){
-662
   const r = Object.keys(qty).length ? compute() : null;
-663
   const streets = `<g stroke-width="6" fill="none" stroke-linecap="round" style="stroke:var(--card)"><path d="M-10 70 L340 40"/><path d="M-10 130 L340 105"/><path d="M60 -10 L90 260"/><path d="M170 -10 L195 260"/><path d="M250 -10 L280 260"/><path d="M-10 185 L340 160"/></g>`;
-664
   return `<div class="sec"><div class="map"><svg viewBox="0 0 320 220" preserveAspectRatio="none" aria-hidden="true">${streets}
-665
      <path d="M0 220 L0 190 L40 160 L70 182 L110 140 L150 175 L190 128 L230 168 L270 138 L320 176 L320 220z" fill="#9DB8A8" opacity=".55"/>
-666
      <path d="M0 220 L0 205 L50 185 L95 205 L140 180 L185 206 L240 182 L290 204 L320 192 L320 220z" fill="#6E9784" opacity=".6"/>
-667
      <path d="M110 140 l8 8 -12 2z M190 128 l7 9 -12 1z" fill="#fff" opacity=".8"/></svg>
-668
      ${STORES.map((st,i)=>`<button class="pin" data-pin="${i}" aria-pressed="${i===mapSel}" style="left:${st.x}%;top:${st.y}%"><span>${esc(sName(st))}</span><i style="background:${st.col}"></i></button>`).join("")}
-669
      <div class="maplabel">${esc(tx("scheme"))}</div></div></div>
-670
    <div class="sec">${STORES.map((st,i)=>`<div class="store${i===mapSel?" best":""}" id="st-${st.id}"><div class="sh">${mono(st)}<span class="n">${esc(sName(st))}</span>${r?`<span class="t">${fmt(r.res[i].total)}</span>`:""}</div>
-671
      ${st.id==="local" ? `<label class="addr" for="laddr" style="display:block;margin-bottom:0">${esc(tx("yourShop"))}</label><input class="field" id="laddr" value="${esc(localAddr)}" placeholder="${esc(tx("addrPh"))}"><div class="btns"><button class="btn o" id="lsave">${esc(tx("save"))}</button>${localAddr?`<a class="btn p" href="${g2(st)}" target="_blank" rel="noopener" data-g="${st.id}">${svg("pin",18)} ${esc(tx("open2gis"))}</a>`:""}</div>`
-672
      : `<div class="addr">${svg("pin",15)} ${esc(st.addr)}, Алматы</div><div class="btns"><a class="btn p" href="${g2(st)}" target="_blank" rel="noopener" data-g="${st.id}">${svg("pin",18)} ${esc(tx("open2gis"))}</a></div>`}
-673
      <div class="dl"><div class="dlh">${esc(tx("deliveryH"))}</div>${(DELIV[st.id]||[]).map(o=>{ const sv=SERVICES[o[0]]; return `<div class="dr"><span class="svc sm" style="background:${sv.col}">${svg(o[0]==="pickup"?"walk":"truck",13,sv.ink||"#fff")}</span><div><strong>${esc(svcName(o[0]))}</strong> <span class="mut">· ${o[0]==="pickup"?esc(tx("free")):esc(fmt(o[1]))+" · "+esc(tx("eta",{x:o[2]}))}</span>${tiersTxt(o)?`<small>${esc(tiersTxt(o))}</small>`:""}</div></div>`; }).join("")}</div>
-674
      ${r&&r.res[i].miss.length?`<div class="miss">${esc(tx("missing",{x:r.res[i].miss.join(", ")}))}</div>`:""}</div>`).join("")}</div>
-675
    <div class="sec card"><h2 style="margin-bottom:4px">${esc(tx("suggestH"))}</h2><p class="addr" style="margin-top:0">${esc(tx("suggestP"))}</p><input class="field" id="sug" placeholder="${esc(tx("suggestPh"))}"><button class="btn t" id="sugB" style="width:100%">${esc(tx("suggestB"))}</button></div>`;
-676
 }
-677
 const bellBtn = (pid) => `<button class="watch" data-watch="${pid}" aria-pressed="${watch.has(pid)}" aria-label="${esc(tx("watch"))}">${svg("bell",20)}</button>`;
-678
 function vPromos(){
-679
   const drops = DROPS.map(([pid,s,up,ago])=>{ const p=byId(pid), st=STORES.find(x=>x.id===s), n=price(p,st); return n==null?"":`<div class="promo"><div class="badge" style="background:var(--good-soft);color:var(--good)">${svg("down",24)}</div><div class="m"><strong>${esc(nm(p))}</strong><small>${esc(sName(st))} · ${esc(tx("drop"))} · ${esc(ago?tx("daysAgo",{n:ago}):tx("today"))}</small><div><span class="old">${fmt(r5(n*(1+up/100)))}</span><span class="new">${fmt(n)}</span></div></div>${bellBtn(pid)}</div>`; }).join("");
-680
   return `<div class="sec">${PROMOS.map(([pid,s,d,until])=>{ const p=byId(pid), st=STORES.find(x=>x.id===s), o=basePrice(p,st); if (o==null) return "";
-681
      return `<div class="promo"><div class="badge">−${d}%</div><div class="m"><strong>${esc(nm(p))} <small>· ${esc(p[5])}</small></strong><small><span class="dot" style="display:inline-block;width:8px;height:8px;background:${st.col};margin-right:4px"></span>${esc(sName(st))} · ${esc(tx("until",{d:dShort(dAdd(until))}))}</small><div><span class="old">${fmt(o)}</span><span class="new">${fmt(price(p,st))}</span></div></div>${bellBtn(pid)}</div>`; }).join("")}
-682
    <h2 style="margin-top:22px">${esc(tx("drop"))}</h2>${drops}</div>`;
-683
 }
-684
 function premium(){
-685
   return `<div class="premium" id="prem"><h3>${esc(tx("premH"))}</h3><p>${esc(tx("premP"))}</p>
-686
    <div id="pr1"><button class="cta" id="premB">${esc(tx("premB",{p:CONFIG.PREMIUM_PRICE}))}</button></div>
-687
    <div id="pr2" hidden><div class="ok">${esc(tx("fake"))}</div><label for="contact" style="display:block;margin-top:12px;font-size:14px">${esc(tx("contactL"))}</label><input id="contact" inputmode="tel" autocomplete="tel"><button class="cta" id="contactB">${esc(tx("notify"))}</button><button class="ghost" id="skipB">${esc(tx("skip"))}</button></div>
-688
    <div id="pr3" class="ok" hidden>${esc(tx("thanks"))}</div></div>`;
-689
 }
-690
 function vAlerts(){
-691
   const ns = notifs();
-692
   return `<div class="sec"><button class="btn p" id="pushB" style="width:100%">${svg("bell",18)} ${esc(tx("pushB"))}</button></div>
-693
    <div class="sec">${ns.length ? ns.map(n=>`<div class="notif"><div class="ic" style="background:${n.kind==="promo"?"var(--sun)":"var(--good-soft)"};color:${n.kind==="promo"?"#3A2A00":"var(--good)"}">${svg(n.kind==="promo"?"tag":"down",20)}</div><div><p>${esc(n.text)}</p><small>${esc(n.ago?tx("daysAgo",{n:n.ago}):tx("today"))}${n.sub?" · "+esc(n.sub):""}</small></div></div>`).join("") : `<div class="card" style="color:var(--muted)">${esc(tx("noWatch"))}</div>`}</div>
-694
    <div class="sec">${premium()}</div>`;
-695
 }
-696
 function vStats(){
-697
   const log = lj("pb_log",[]), c = e => log.filter(x=>x.event===e).length;
-698
   return `<div class="sec stats">${[["visit","Visits"],["compare","Lists compared"],["budget_set","Budgets entered"],["product_open","Product cards opened"],["watch_add","Watch added"],["open_2gis","2GIS opened"],["premium_click","Pre-order clicks"],["contact_left","Contacts left"],["store_suggest","Stores suggested"],["push_on","Notifications on"]].map(([k,l])=>`<div><b>${c(k)}</b><span>${l}</span></div>`).join("")}</div>`;
-699
 }
-700
 function sheet(pid){
-701
   const p = byId(pid), lo = minPrice(p);
-702
   $("sheet").innerHTML = `<div class="grab"></div><button class="x" id="shX" aria-label="Close">×</button>
-703
    <div style="display:flex;gap:12px;align-items:center;padding-right:48px"><div class="ico" style="background:${CATCOL[p[1]]}">${esc(nm(p)[0])}</div><div><h3 id="shTitle">${esc(nm(p))}</h3><div style="color:var(--muted);font-size:14px">${esc(p[5])}</div></div></div>
-704
    <div class="btns" style="margin:14px 0 6px"><button class="btn ${watch.has(pid)?"t":"o"}" data-watch="${pid}" style="flex:1">${svg("bell",18)} ${esc(watch.has(pid)?tx("watching"):tx("watch"))}</button>
-705
    <div class="step" style="flex:none">${qty[pid]?`<button data-d="-1" data-id="${pid}">−</button><span>${qty[pid]}</span>`:""}<button data-d="1" data-id="${pid}" aria-label="+">+</button></div></div>
-706
    ${priceHistory(p)}
-707
    ${STORES.map(s=>{ const v=price(p,s); if (v==null) return `<div class="store" style="opacity:.6"><div class="sh"><span class="dot" style="background:${s.col}"></span><span class="n">${esc(sName(s))}</span><span class="t" style="font-size:13px">${esc(tx("notSold"))}</span></div></div>`;
-708
      const f=facts(p,s), pr=promoOf(pid,s.id), col=f.pct>.5?"#2F9D5A":f.pct>.2?"#F5B83D":"#C2412D";
-709
      return `<div class="store${v===lo?" best":""}"><div class="sh"><span class="dot" style="background:${s.col}"></span><span class="n">${esc(sName(s))}${pr?`<span class="tag">−${pr[2]}%</span>`:""}</span><span class="t">${pr?`<span class="old" style="font:600 13px Manrope">${fmt(basePrice(p,s))}</span>`:""}${fmt(v)}</span></div>
-710
       <div class="facts"><div><span>${esc(tx("arrived"))}</span>${dFmt(f.arrived)}</div><div><span>${esc(tx("origin"))}</span>${esc(f.origin)}</div><div><span>${esc(tx("made"))}</span>${dFmt(f.made)}</div><div><span>${esc(tx("best"))}</span>${dFmt(f.best)}</div></div>
-711
       <div class="fresh" title="${esc(tx("daysLeft",{n:f.left}))}"><i style="width:${Math.round(f.pct*100)}%;background:${col}"></i></div><div style="font-size:12px;color:var(--muted);margin-top:4px">${esc(tx("daysLeft",{n:f.left}))}</div></div>`; }).join("")}`;
-712
   curSheet = null; $("sheet").classList.add("on"); $("scrim").classList.add("on"); $("sheet").dataset.pid = pid;
-713
 }
-714
 function closeSheet(){ $("sheet").classList.remove("on"); $("scrim").classList.remove("on"); $("sheet").dataset.pid=""; curSheet=null; if (co.step===3) { co={slot:0,pay:"kaspi",step:1,no:""}; } }
-715
 
-716
 
-717
 /* ---------- account ---------- */
-718
 let user = lj("pb_user",null), orders = lj("pb_orders",[]), authTab = "up", chat = lj("pb_chat",[]), curSheet = null;
-719
 const sheetOpen = () => $("sheet").classList.contains("on");
-720
 const phoneOk = v => v.replace(/\D/g,"").replace(/^[78]/,"").length===10;
-721
 const phoneFmt = v => { const d=v.replace(/\D/g,"").replace(/^[78]/,"").slice(0,10); return "+7 "+[d.slice(0,3),d.slice(3,6),d.slice(6,8),d.slice(8,10)].filter(Boolean).join(" "); };
-722
 const langBtns = () => `<div class="lang" role="group" aria-label="Language">${["kz","ru","en"].map(l=>`<button data-l="${l}" aria-pressed="${l===lang}">${["ҚАЗ","РУС","ENG"][LI[l]]}</button>`).join("")}</div>`;
-723
 function renderAuth(){
-724
   const a = $("auth"); a.hidden = !!user || view==="stats"; if (a.hidden) return;
-725
   a.innerHTML = `<div class="authin"><div class="top"><div class="logo">${svg("basket",22,"#fff")}</div><div class="brand">PriceBasket</div>${langBtns()}</div>
-726
    <div class="authart">${ILLU}</div>
-727
    <h1>${esc(tx("welcome"))}</h1><p class="sub">${esc(tx("welcomeS"))}</p>
-728
    <div class="seg"><button data-at="up" aria-pressed="${authTab==="up"}">${esc(tx("signUp"))}</button><button data-at="in" aria-pressed="${authTab==="in"}">${esc(tx("signIn"))}</button></div>
-729
    <form id="authF" novalidate>
-730
     ${authTab==="up"?`<label for="aName">${esc(tx("name"))}</label><input id="aName" autocomplete="given-name" required>`:""}
-731
     <label for="aPhone">${esc(tx("phone"))}</label><input id="aPhone" inputmode="tel" autocomplete="tel" placeholder="+7 7__ ___ __ __" required>
-732
     ${authTab==="up"?`<label class="chk"><input type="checkbox" id="aOk"> <span>${esc(tx("consent"))}</span></label>`:""}
-733
     <div class="err" id="aErr" role="alert"></div>
-734
     <button class="cta" type="submit">${esc(authTab==="up"?tx("signUp"):tx("signIn"))}</button>
-735
    </form></div>`;
-736
 }
-737
 function profile(){
-738
   return `<div class="grab"></div><button class="x" id="shX" aria-label="Close">×</button>
-739
    <div class="ph"><span class="mono" style="background:var(--tan);width:56px;height:56px;font-size:22px">${esc((user.name||"?")[0].toUpperCase())}</span><div><h3 id="shTitle">${esc(user.name||tx("guest"))}</h3><div class="mut">${esc(user.phone)}</div></div></div>
-740
    <div class="card" style="margin-top:14px"><div class="dlh">${esc(tx("language"))}</div>${langBtns()}</div>
-741
    <div class="sec" style="margin:16px 0 0"><h2>${esc(tx("myOrders"))}</h2>${orders.length?orders.map(o=>`<div class="ord"><div><strong>№ ${esc(o.no)}</strong><small>${esc(o.store)} · ${esc(o.svc)} · ${esc(o.date)}</small></div><b>${fmt(o.sum)}</b></div>`).join(""):`<div class="mut">${esc(tx("noOrders"))}</div>`}</div>
-742
    <div class="btns" style="margin-top:16px"><button class="btn p" id="supportB" style="flex:1">${svg("chat",18)} ${esc(tx("support"))}</button><button class="btn o" id="logoutB">${esc(tx("logout"))}</button></div>`;
-743
 }
-744
 const FAQ = ["fqPrice","fqDeliv","fqPay","fqReturn","fqOp"];
-745
 function answer(text){
-746
   const t = text.toLowerCase();
-747
   const k = /баға|цен|price/.test(t) ? "fqPrice" : /жетк|достав|deliver|wolt|glovo|яндекс/.test(t) ? "fqDeliv" : /төле|оплат|pay|kaspi|карт/.test(t) ? "fqPay" : /қайтар|возвр|return|отмен|cancel/.test(t) ? "fqReturn" : null;
-748
   return k ? tx(k+"A") : tx("fqOpA",{t:CONFIG.SUPPORT_TG,p:CONFIG.SUPPORT_PHONE});
-749
 }
-750
 function support(){
-751
   if (!chat.length) chat.push({me:false,t:tx("hello",{n:user&&user.name?", "+user.name:""})});
-752
   return `<div class="grab"></div><button class="x" id="shX" aria-label="Close">×</button>
-753
    <div class="ph"><span class="svc" style="background:var(--pine);width:48px;height:48px;border-radius:16px">${svg("chat",22,"#fff")}</span><div><h3 id="shTitle">${esc(tx("support"))}</h3><div class="mut"><span class="online"></span>${esc(tx("supportS"))}</div></div></div>
-754
    <div class="chat" id="chatBox">${chat.map(m=>`<div class="msg${m.me?" me":""}">${esc(m.t)}</div>`).join("")}</div>
-755
    <div class="chips" style="padding:4px 0 10px">${FAQ.map(k=>`<button data-fq="${k}">${esc(tx(k))}</button>`).join("")}</div>
-756
    <form id="chatF" class="chatin"><input id="chatI" placeholder="${esc(tx("typeMsg"))}" autocomplete="off" aria-label="${esc(tx("typeMsg"))}"><button class="btn t" type="submit" aria-label="Send">${svg("arrow",18)}</button></form>
-757
-   <a class="btn p" href="${CONFIG.SUPPORT_TG_LINK}" target="_blank" rel="noopener" data-sh="support_tg" style="width:100%;margin-top:12px">${svg("chat",18)} Telegram · ${esc(CONFIG.SUPPORT_TG)}</a>`;
-758
+   <div class="dlh" style="margin-top:14px">Telegram</div>
+   <div class="tgs">${CONFIG.SUPPORT.map(n=>`<a class="btn p" href="https://t.me/+${n.replace(/\D/g,"")}" target="_blank" rel="noopener" data-sh="support_tg">${svg("chat",16)} ${esc(n)}</a>`).join("")}</div>`;
 }
-759
 let co = {slot:0, pay:"kaspi", step:1, no:""};
-760
 function checkout(){
-761
   const r = compute(), b = r.best, o = b.opt, del = o && o.svc!=="pickup";
-762
   if (co.step===3) return `<div class="grab"></div><button class="x" id="shX" aria-label="Close">×</button>
-763
     <div class="done"><div class="tick">${svg("check",40,"#fff")}</div><h3 id="shTitle">${esc(tx("paid"))}</h3><p>№ ${esc(co.no)} · ${esc(sName(b.s))} · ${fmt(b.final)}</p>
-764
     <p class="mut">${esc(del?tx("etaD",{x:o.eta}):tx("etaP"))}</p><div class="testnote">${esc(tx("testDone"))}</div>
-765
     <button class="cta" id="shX2" style="margin-top:16px">${esc(tx("doneB"))}</button></div>`;
-766
   const slots = del ? ["slotNow","slot1","slot2","slotTom"] : ["slot30","slot60","slotEve"];
-767
   const pays = [["kaspi","Kaspi QR"],["card",tx("payCard")],["apple","Apple Pay / Google Pay"],["cash",del?tx("payCashD"):tx("payCashP")]];
-768
   return `<div class="grab"></div><button class="x" id="shX" aria-label="Close">×</button>
-769
    <h3 id="shTitle">${esc(tx("checkout"))}</h3>
-770
    <div class="card" style="margin-top:12px"><div class="sh">${mono(b.s)}<span class="n">${esc(sName(b.s))}<small>${esc(svcName(o.svc))} · ${r.chosen.length} ${esc(tx("pcs"))}</small></span><span class="t">${fmt(b.final)}</span></div></div>
-771
    ${del?`<label class="lbl" for="coAddr">${esc(tx("addrD"))}</label><input class="field" id="coAddr" value="${esc(co.addr!=null?co.addr:(user&&user.addr||""))}" placeholder="${esc(tx("addrPh"))}">`:`<div class="lbl">${esc(tx("pickAt"))}</div><div class="mut">${esc(b.s.id==="local"?localAddr:b.s.addr)}, Алматы</div>`}
-772
    <div class="lbl">${esc(tx("when"))}</div><div class="chips" style="padding:0 0 4px">${slots.map((k,i)=>`<button data-slot="${i}" aria-pressed="${i===co.slot}">${esc(tx(k))}</button>`).join("")}</div>
-773
    <div class="lbl">${esc(tx("payWith"))}</div><div class="pays">${pays.map(([k,l])=>`<button class="pay" data-pay="${k}" aria-pressed="${k===co.pay}"><span class="radio"></span>${esc(l)}</button>`).join("")}</div>
-774
    <div class="rl"><span>${esc(tx("goods"))}</span><b>${fmt(b.total)}</b></div>
-775
    <div class="rl"><span>${esc(svcName(o.svc))}</span><b>${feeTxt(o.fee)}</b></div>
-776
    ${o.disc?`<div class="rl g"><span>${esc(tx("discount"))} −${o.pct}%</span><b>−${fmt(o.disc)}</b></div>`:""}
-777
    <div class="rt"><span>${esc(tx("totalL"))}</span><b>${fmt(b.final)}</b></div>
-778
    <div class="err" id="coErr" role="alert"></div>
-779
    <button class="cta" id="payB" style="margin-top:12px">${co.step===2?`<span class="spin"></span>`:""}${esc(co.pay==="cash"?tx("placeOrder"):tx("payX",{x:fmt(b.final)}))}</button>
-780
    <div class="testnote">${esc(tx("testNote"))}</div>`;
-781
 }
-782
 function openSheet(fn){ curSheet = fn; $("sheet").innerHTML = fn(); $("sheet").dataset.pid=""; $("sheet").classList.add("on"); $("scrim").classList.add("on");
-783
   const cb=$("chatBox"); if (cb) cb.scrollTop = cb.scrollHeight; }
-784
 
-785
 
-786
 /* ---------- extra features: history, voice, receipt, barcode, share, repeat ---------- */
-787
 let tagF = null, sharedIn = null;
-788
 try { const sp = new URLSearchParams(location.search).get("list"); if (sp) { const o={}; sp.split(".").forEach(x=>{ const [id,n]=x.split("*"); if (byId(id)) o[id]=Math.max(1,Math.min(20,Number(n)||1)); }); if (Object.keys(o).length) sharedIn=o; } } catch(e) {}
-789
 function hist(p,s){ const now=price(p,s); if (now==null) return null; const b=basePrice(p,s);
-790
   const h=[]; for (let w=7; w>=1; w--) h.push(r5(b*(1+0.07*Math.sin(w*1.3+rnd(p[0]+s.id)*6)+0.03*(rnd(p[0]+s.id+w)-.5)))); h.push(now); return h; }
-791
 function priceHistory(p){
-792
   const H = STORES.map(s=>({s,h:hist(p,s)})).filter(x=>x.h);
-793
   if (!H.length) return "";
-794
   const all = H.flatMap(x=>x.h), mn=Math.min(...all), mx=Math.max(...all), W=320, Ht=110, pad=6;
-795
   const X = i => pad + i*(W-2*pad)/7, Y = v => Ht-pad-(mx===mn?.5:(v-mn)/(mx-mn))*(Ht-2*pad);
-796
   const lines = H.map(x=>`<polyline fill="none" stroke="${x.s.col}" stroke-width="2.5" stroke-linejoin="round" points="${x.h.map((v,i)=>X(i).toFixed(1)+","+Y(v).toFixed(1)).join(" ")}"/><circle cx="${X(7)}" cy="${Y(x.h[7]).toFixed(1)}" r="3.5" fill="${x.s.col}"/>`).join("");
-797
   const verdicts = PROMOS.filter(x=>x[0]===p[0]).map(([pid,sid])=>{ const st=STORES.find(z=>z.id===sid), h=hist(p,st); if (!h) return ""; const prevMin=Math.min(...h.slice(0,7));
-798
     return `<div class="${h[7]<prevMin*0.97?"okh":"warn"}">${esc(tx(h[7]<prevMin*0.97?"realDeal":"fakeDeal",{s:sName(st)}))}</div>`; }).join("");
-799
   return `<div class="card hist"><div class="dlh">${esc(tx("histH"))}</div><svg viewBox="0 0 ${W} ${Ht}" preserveAspectRatio="none" aria-label="${esc(tx("histH"))}">${lines}</svg>
-800
     <div class="hl"><span>−7</span><span>−4</span><span>${esc(tx("today"))}</span></div><div class="mut" style="font-size:12px">${fmt(mn)} – ${fmt(mx)}</div>${verdicts}</div>`;
-801
 }
-802
 /* voice / text list parser */
-803
 const NUMW = {"бір":1,"екі":2,"үш":3,"төрт":4,"бес":5,"алты":6,"один":1,"одна":1,"два":2,"две":2,"три":3,"четыре":4,"пять":5,"шесть":6,"one":1,"two":2,"three":3,"four":4,"five":5,"six":6};
-804
 const stem = w => w.toLowerCase().replace(/[^a-zа-яёәғқңөұүһі0-9 ]/g,"").trim();
-805
 function matchScore(text, p){ // sum of matched word stems (words of 3+ letters) across kz/ru/en names
-806
   let best = 0;
-807
   [p[2],p[3],p[4]].forEach(name => { let sc = 0; stem(name).split(/\s+/).filter(w=>w.length>=3 && !/\d/.test(w)).forEach(w => { const k = w.slice(0, Math.max(3, Math.min(4, w.length-1))); if (text.includes(k)) sc += k.length; }); best = Math.max(best, sc); });
-808
   return best;
-809
 }
-810
 function parseList(text){
-811
   const parts = text.toLowerCase().split(/,|;|\n| және | и | and /).map(x=>x.trim()).filter(Boolean), ok=[], bad=[];
-812
   parts.forEach(part => {
-813
     let n = 1; const d = part.match(/\d+/); if (d) n = Number(d[0]); else part.split(/\s+/).forEach(w=>{ if (NUMW[w]) n = NUMW[w]; });
-814
     const clean = stem(part.replace(/\d+/g,""));
-815
     let best=null, bl=0;
-816
     P.forEach(p => { const sc = matchScore(clean, p); if (sc>bl) { best=p; bl=sc; } });
-817
     if (best) { qty[best[0]] = (qty[best[0]]||0) + Math.max(1,Math.min(20,n)); ok.push(nm(best)+(n>1?" ×"+n:"")); } else bad.push(part);
-818
   });
-819
   save(); return {ok,bad};
-820
 }
-821
 let vState = {text:"", res:null, on:false};
-822
 function voice(){
-823
   return `<div class="grab"></div><button class="x" id="shX" aria-label="Close">×</button>
-824
    <h3 id="shTitle">${esc(tx("voiceH"))}</h3><p class="mut">${esc(tx("voiceP"))}</p>
-825
    <button class="mic${vState.on?" on":""}" id="micB" aria-label="${esc(tx("micB"))}">${svg("mic",34,"#fff")}</button>
-826
    <div class="mut" style="text-align:center;min-height:20px">${vState.on?esc(tx("listen")):esc(tx("micB"))}</div>
-827
    <textarea class="field area" id="vText" placeholder="${esc(tx("voicePh"))}">${esc(vState.text)}</textarea>
-828
    ${vState.res?`${vState.res.ok.length?`<div class="okh">${esc(tx("added2",{x:vState.res.ok.join(", ")}))}</div>`:""}${vState.res.bad.length?`<div class="warn">${esc(tx("notFound",{x:vState.res.bad.join(", ")}))}</div>`:""}`:""}
-829
    <button class="cta" id="vAdd" style="margin-top:12px">${esc(tx("addList"))}</button>`;
-830
 }
-831
 /* receipt */
-832
 let rc = {img:"", store:STORES[0].id, rows:[], status:"", done:0};
-833
 function receiptSheet(){
-834
   if (rc.done) return `<div class="grab"></div><button class="x" id="shX" aria-label="Close">×</button><div class="done"><div class="tick">${svg("check",40,"#fff")}</div><h3 id="shTitle">${esc(tx("rcThanks",{n:rc.done}))}</h3><button class="cta" id="shX2" style="margin-top:16px">${esc(tx("doneB"))}</button></div>`;
-835
   return `<div class="grab"></div><button class="x" id="shX" aria-label="Close">×</button>
-836
    <h3 id="shTitle">${esc(tx("rcH"))}</h3><p class="mut">${esc(tx("rcP"))}</p>
-837
    <label class="btn p" style="width:100%" for="rcFile">${svg("receipt",18)} ${esc(tx("rcPhoto"))}</label><input type="file" id="rcFile" accept="image/*" capture="environment" hidden>
-838
    ${rc.img?`<img class="rcimg" src="${rc.img}" alt="">`:""}
-839
    ${rc.status?`<div class="mut" style="margin-top:8px"><span class="spin dark"></span>${esc(rc.status)}</div>`:""}
-840
    <div class="lbl">${esc(tx("rcStore"))}</div><div class="chips" style="padding:0 0 4px">${STORES.map(st=>`<button data-rcs="${st.id}" aria-pressed="${st.id===rc.store}">${esc(sName(st))}</button>`).join("")}</div>
-841
    ${rc.img&&!rc.status?`<div class="lbl">${esc(rc.rows.length?tx("rcFound"):tx("rcNone"))}</div>`:""}
-842
    ${rc.rows.map((r,i)=>`<div class="rcrow"><select data-rci="${i}" aria-label="${esc(tx("item"))}">${P.map(p=>`<option value="${p[0]}"${p[0]===r.id?" selected":""}>${esc(nm(p))}</option>`).join("")}</select><input data-rcp="${i}" inputmode="numeric" value="${r.p||""}" aria-label="${esc(tx("price"))}"><span>₸</span></div>`).join("")}
-843
    <button class="btn o" id="rcAdd" style="width:100%;margin-top:8px">${esc(tx("rcAdd"))}</button>
-844
    <button class="cta" id="rcSend" style="margin-top:10px"${rc.rows.some(r=>r.p)?"":" disabled"}>${esc(tx("rcSend"))}</button>`;
-845
 }
-846
 function ocrParse(text){
-847
   const rows=[];
-848
   text.split(/\n/).forEach(line => { const l=line.toLowerCase(); const nums=(l.match(/\d[\d\s]{1,6}(?:[.,]\d{2})?/g)||[]).map(x=>Number(x.replace(/\s/g,"").replace(",",".")));
-849
     const price = nums.filter(v=>v>=50 && v<=50000).pop(); if (!price) return;
-850
     let best=null, bl=0; P.forEach(p=>{ const sc=matchScore(l,p); if (sc>bl) { best=p; bl=sc; } });
-851
     if (best && !rows.some(r=>r.id===best[0])) rows.push({id:best[0], p:Math.round(price)}); });
-852
   return rows;
-853
 }
-854
 async function runOCR(file){
-855
   rc.status = tx("reading"); openSheet(receiptSheet);
-856
   try {
-857
     if (!window.Tesseract) await new Promise((ok,no)=>{ const sc=document.createElement("script"); sc.src="https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js"; sc.onload=ok; sc.onerror=no; document.head.appendChild(sc); });
-858
     const r = await Promise.race([Tesseract.recognize(file,"rus+eng"), new Promise((_,no)=>setTimeout(()=>no("timeout"),45000))]);
-859
     rc.rows = ocrParse(r.data.text);
-860
   } catch(e) { rc.rows = []; }
-861
   if (!rc.rows.length) rc.rows=[{id:P[0][0],p:""}];
-862
   rc.status = ""; if (curSheet===receiptSheet) openSheet(receiptSheet);
-863
 }
-864
 /* barcode */
-865
 let bc = {msg:"", code:""};
-866
 function scanSheet(){
-867
   return `<div class="grab"></div><button class="x" id="shX" aria-label="Close">×</button>
-868
    <h3 id="shTitle">${esc(tx("scanH"))}</h3><p class="mut">${esc(tx("scanP"))}</p>
-869
    <label class="btn p" style="width:100%" for="bcFile">${svg("barcode",18)} ${esc(tx("scanPhoto"))}</label><input type="file" id="bcFile" accept="image/*" capture="environment" hidden>
-870
    <div class="lbl">${esc(tx("orCode"))}</div><form id="bcF" class="chatin"><input id="bcI" inputmode="numeric" value="${esc(bc.code)}" placeholder="4870001000011" aria-label="${esc(tx("orCode"))}"><button class="btn t" type="submit">${esc(tx("find"))}</button></form>
-871
    ${bc.msg?`<div class="warn" style="margin-top:10px">${esc(bc.msg)}</div>`:""}
-872
    ${bc.msg===tx("unknownCode")?`<button class="btn o" data-tool="receipt" style="width:100%;margin-top:10px">${svg("receipt",18)} ${esc(tx("rcH"))}</button>`:""}`;
-873
 }
-874
 function lookupCode(code){
-875
   bc.code = code; const id = BARCODES[code.replace(/\D/g,"")];
-876
   track("barcode_scan",{text:code,item:id||""});
-877
   if (id) { bc={msg:"",code:""}; sheet(id); } else { bc.msg = tx("unknownCode"); openSheet(scanSheet); }
-878
 }
-879
 /* share */
-880
 const shareUrl = () => location.origin + location.pathname + "?list=" + Object.entries(qty).map(([k,v])=>k+"*"+v).join(".");
-881
 function shareSheet(){
-882
   const u = shareUrl(), msg = encodeURIComponent("PriceBasket: " + Object.keys(qty).map(id=>nm(byId(id))+(qty[id]>1?" ×"+qty[id]:"")).join(", ") + "\n" + u);
-883
   return `<div class="grab"></div><button class="x" id="shX" aria-label="Close">×</button>
-884
    <h3 id="shTitle">${esc(tx("shareH"))}</h3><p class="mut">${esc(tx("shareP"))}</p>
-885
    <div class="card" style="font-size:14px">${Object.keys(qty).map(id=>esc(nm(byId(id)))+(qty[id]>1?" ×"+qty[id]:"")).join(" · ")}</div>
-886
    <input class="field" readonly value="${esc(u)}" aria-label="link" style="margin-top:12px">
-887
    <div class="btns"><button class="btn t" id="copyB" style="flex:1">${esc(tx("copy"))}</button>
-888
    <a class="btn p" href="https://wa.me/?text=${msg}" target="_blank" rel="noopener" data-sh="wa">WhatsApp</a><a class="btn p" href="https://t.me/share/url?url=${encodeURIComponent(u)}&text=${msg}" target="_blank" rel="noopener" data-sh="tg">Telegram</a></div>`;
-889
 }
-890
 
-891
 /* ---------- render / route ---------- */
-892
 function render(){
-893
   document.documentElement.lang = lang==="kz"?"kk":lang;
-894
   renderAuth(); $("meI").textContent = user ? (user.name||"?")[0].toUpperCase() : "?";
-895
   document.querySelectorAll("[data-t]").forEach(el=>el.textContent=tx(el.dataset.t));
-896
-  $("sampleNote").hidden = !CONFIG.SAMPLE_DATA;
-897
   const tabs = [["list","tabList","basket"],["stores","tabStores","pin"],["promos","tabPromos","tag"],["alerts","tabAlerts","bell"]];
-898
   $("tabs").innerHTML = tabs.map(([v,k,ic])=>`<button data-v="${v}" ${view===v||(view==="result"&&v==="list")?'aria-current="page"':""}>${svg(ic,22)}<span>${esc(tx(k))}</span></button>`).join("");
-899
   const n = notifs().length; $("bellN").hidden = !n; $("bellN").textContent = n;
-900
   hero();
-901
   $("main").innerHTML = {list:vList,result:vResult,stores:vStores,promos:vPromos,alerts:vAlerts,stats:vStats}[view]();
-902
   const count = Object.values(qty).reduce((a,b)=>a+b,0);
-903
   $("cnt").textContent = count; $("go").disabled = !count; $("bar").hidden = view!=="list";
-904
   const big = $("bigN");
-905
   if (big && !matchMedia("(prefers-reduced-motion: reduce)").matches) { const end=Number(big.dataset.v), t0=performance.now();
-906
     const step = t => { const k=Math.min(1,(t-t0)/600), e=1-Math.pow(1-k,3); big.textContent = fmt(end*e); if (k<1) requestAnimationFrame(step); }; requestAnimationFrame(step); }
-907
 }
-908
 function go(v){ if (v==="result" && !Object.keys(qty).length) v="list"; view=v; location.hash = v==="list"?"":v; render(); window.scrollTo(0,0); }
-909
 function fromHash(){ const h=location.hash.slice(1); go(["stores","promos","alerts","result","stats"].includes(h)?h:"list"); }
-910
 
-911
 /* ---------- events (delegated) ---------- */
-912
 function changeQty(id,d){ const n=(qty[id]||0)+d; if(n>0) qty[id]=n; else delete qty[id]; save(); }
-913
 function toggleWatch(id){ if (watch.has(id)) watch.delete(id); else { watch.add(id); track("watch_add",{item:id}); toast(tx("added")); } save(); }
-914
 document.addEventListener("click", e => {
-915
   const b = e.target.closest("button,a"); if (!b) return;
-916
   if (b.dataset.l) { lang=b.dataset.l; ls("pb_lang",lang); render(); if ($("sheet").dataset.pid) sheet($("sheet").dataset.pid); else if (curSheet && sheetOpen()) openSheet(curSheet); return; }
-917
   if (b.dataset.at) { authTab=b.dataset.at; renderAuth(); return; }
-918
   if (b.id==="meBtn") return openSheet(profile);
-919
   if (b.id==="helpBtn" || b.id==="supportB") { track("support_open"); return openSheet(support); }
-920
   if (b.id==="logoutB") { user=null; localStorage.removeItem("pb_user"); closeSheet(); authTab="in"; render(); return; }
-921
   if (b.dataset.fq) { const k=b.dataset.fq; chat.push({me:true,t:tx(k)},{me:false,t:k==="fqOp"?tx("fqOpA",{t:CONFIG.SUPPORT_TG,p:CONFIG.SUPPORT_PHONE}):tx(k+"A")}); ls("pb_chat",JSON.stringify(chat.slice(-40))); track("support_faq",{item:k}); return openSheet(support); }
-922
   if (b.id==="checkoutB") { co={slot:0,pay:"kaspi",step:1,no:""}; const r=compute(); track("checkout_open",{store:r.best.s.id,amount:r.best.final}); return openSheet(checkout); }
-923
   if (b.dataset.slot) { co.slot=Number(b.dataset.slot); return openSheet(checkout); }
-924
   if (b.dataset.pay) { co.pay=b.dataset.pay; return openSheet(checkout); }
-925
   if (b.id==="payB") {
-926
     const r=compute(), o=r.best.opt, del=o.svc!=="pickup", ad=$("coAddr");
-927
     if (del && ad && !ad.value.trim()) { $("coErr").textContent = tx("needAddr"); ad.focus(); return; }
-928
     if (del && ad) { user.addr = ad.value.trim(); ls("pb_user",JSON.stringify(user)); }
-929
     co.step=2; openSheet(checkout);
-930
     setTimeout(() => { co.no = "PB-" + String(Date.now()).slice(-6); co.step=3;
-931
       orders.unshift({no:co.no,store:sName(r.best.s),svc:svcName(o.svc),sum:r.best.final,date:dFmt(new Date())}); ls("pb_orders",JSON.stringify(orders.slice(0,20)));
-932
       track("payment_submit",{store:r.best.s.id,item:o.svc,method:co.pay,amount:r.best.final,items:r.chosen.length}); openSheet(checkout); }, 1400);
-933
     return;
-934
   }
-935
   if (b.id==="shX2") return closeSheet();
-936
   if (b.dataset.mode) { mode=b.dataset.mode; ls("pb_mode",mode); track("mode_change",{from:mode}); render(); return; }
-937
   if (b.dataset.dl) { const [st,sv]=b.dataset.dl.split(":"); track("open_delivery",{store:st,item:sv}); return; }
-938
   if (b.id==="bellBtn") return go("alerts");
-939
   if (b.dataset.v) return go(b.dataset.v);
-940
   if (b.dataset.c) { cat=b.dataset.c; render(); return; }
-941
   if (b.dataset.tf) { tagF = tagF===b.dataset.tf ? null : b.dataset.tf; if (tagF) track("filter",{item:tagF}); render(); return; }
-942
   if (b.dataset.tool) { const t=b.dataset.tool; track("tool_"+t);
-943
     if (t==="voice") { vState={text:"",res:null,on:false}; return openSheet(voice); }
-944
     if (t==="receipt") { rc={img:"",store:STORES[0].id,rows:[],status:"",done:0}; return openSheet(receiptSheet); }
-945
     if (t==="scan") { bc={msg:"",code:""}; return openSheet(scanSheet); }
-946
     if (t==="share") { if (!Object.keys(qty).length) return toast(tx("emptyList")); return openSheet(shareSheet); }
-947
     if (t==="repeat") { const last=lj("pb_last",null); if (!last) return toast(tx("noLast")); qty={...last.q}; save(); track("repeat_list",{items:Object.keys(qty).length}); toast(tx("repeatOk",{n:Object.keys(qty).length})); render(); return; } }
-948
   if (b.id==="sharedAdd") { Object.entries(sharedIn).forEach(([k,v])=>qty[k]=(qty[k]||0)+v); save(); track("shared_list_added",{items:Object.keys(sharedIn).length}); sharedIn=null; history.replaceState(null,"",location.pathname); render(); return; }
-949
   if (b.id==="sharedNo") { sharedIn=null; render(); return; }
-950
   if (b.id==="copyB") { const u=shareUrl(); try { navigator.clipboard.writeText(u).then(()=>toast(tx("copied")),()=>toast(u)); } catch(e) { toast(u); } track("share_copy"); return; }
-951
   if (b.dataset.sh) { track("share_send",{item:b.dataset.sh}); return; }
-952
   if (b.id==="micB") {
-953
     const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-954
     if (!SR) { toast(tx("noMic")); return; }
-955
     try { const r = new SR(); r.lang = {kz:"kk-KZ",ru:"ru-RU",en:"en-US"}[lang]; r.interimResults = false;
-956
       r.onresult = ev => { vState.text = (vState.text?vState.text+", ":"") + ev.results[0][0].transcript; };
-957
       r.onerror = () => toast(tx("noMic")); r.onend = () => { vState.on=false; if (curSheet===voice) openSheet(voice); };
-958
       r.start(); vState.on=true; openSheet(voice); } catch(e) { toast(tx("noMic")); }
-959
     return; }
-960
   if (b.id==="vAdd") { vState.text=$("vText").value; if (!vState.text.trim()) return; vState.res=parseList(vState.text); track("voice_add",{items:vState.res.ok.length,text:vState.text}); render(); openSheet(voice); return; }
-961
   if (b.dataset.rcs) { rc.store=b.dataset.rcs; return openSheet(receiptSheet); }
-962
   if (b.id==="rcAdd") { rc.rows.push({id:P[0][0],p:""}); return openSheet(receiptSheet); }
-963
   if (b.id==="rcSend") { const ok=rc.rows.filter(r=>r.p); track("price_report",{store:rc.store,items:ok.length,list:ok.map(r=>r.id+"="+r.p).join(" ")}); rc.done=ok.length; return openSheet(receiptSheet); }
-964
   if (b.dataset.id) { changeQty(b.dataset.id, Number(b.dataset.d)); const pid=$("sheet").dataset.pid; render(); if (pid) sheet(pid); return; }
-965
   if (b.dataset.open) { track("product_open",{item:b.dataset.open}); return sheet(b.dataset.open); }
-966
   if (b.dataset.watch) { toggleWatch(b.dataset.watch); const pid=$("sheet").dataset.pid; render(); if (pid) sheet(pid); return; }
-967
   if (b.dataset.pin) { mapSel=Number(b.dataset.pin); render(); const el=$("st-"+STORES[mapSel].id); if (el) el.scrollIntoView({behavior:"smooth",block:"center"}); return; }
-968
   if (b.dataset.g) { track("open_2gis",{store:b.dataset.g}); return; }
-969
   if (b.id==="shX") return closeSheet();
-970
   if (b.id==="go") { ls("pb_last",JSON.stringify({q:{...qty},d:dShort(new Date())})); const r=compute(); track("compare",{items:r.chosen.length,units:Object.values(qty).reduce((a,c)=>a+c,0),best:r.best.s.id,saving:r.sv,list:r.chosen.map(p=>p[0]+"x"+qty[p[0]]).join(" ")}); return go("result"); }
-971
   if (b.id==="back") return go("list");
-972
   if (b.id==="lsave") { localAddr=$("laddr").value.trim(); ls("pb_local",localAddr); render(); return; }
-973
   if (b.id==="sugB") { const v=$("sug").value.trim(); if (v) { track("store_suggest",{text:v}); $("sug").value=""; toast(tx("sent")); } return; }
-974
   if (b.id==="premB") { track("premium_click",{from:view}); $("pr1").hidden=true; $("pr2").hidden=false; return; }
-975
   if (b.id==="contactB") { const v=$("contact").value.trim(); if (v) track("contact_left",{contact:v}); $("pr2").hidden=true; $("pr3").hidden=false; return; }
-976
   if (b.id==="skipB") { $("pr2").hidden=true; $("pr3").hidden=false; return; }
-977
   if (b.id==="pushB") {
-978
     const fail = () => toast(tx("pushNo"));
-979
     try { if (!("Notification" in window)) return fail();
-980
       Notification.requestPermission().then(p => { if (p==="granted") { track("push_on"); toast(tx("pushOk")); const n=notifs()[0]; if (n) try { new Notification("PriceBasket",{body:n.text}); } catch(e){} } else fail(); }).catch(fail);
-981
     } catch(e) { fail(); }
-982
   }
-983
 });
-984
 document.addEventListener("submit", e => {
-985
   e.preventDefault();
-986
   if (e.target.id==="authF") {
-987
     const ph=$("aPhone").value, nmI=$("aName"), ok=$("aOk"), err=$("aErr");
-988
     if (nmI && !nmI.value.trim()) { err.textContent=tx("errName"); return nmI.focus(); }
-989
     if (!phoneOk(ph)) { err.textContent=tx("errPhone"); return $("aPhone").focus(); }
-990
     if (ok && !ok.checked) { err.textContent=tx("errConsent"); return; }
-991
     const prev = lj("pb_user_saved",null), phone = phoneFmt(ph);
-992
     user = nmI ? {name:nmI.value.trim(), phone, created:new Date().toISOString()} : (prev && prev.phone===phone ? prev : {name:"", phone});
-993
     ls("pb_user",JSON.stringify(user)); ls("pb_user_saved",JSON.stringify(user));
-994
     track(nmI?"signup":"login", nmI ? {text:user.name, contact:phone} : {}); render(); return;
-995
   }
-996
   if (e.target.id==="bcF") { const v=$("bcI").value.trim(); if (v) lookupCode(v); return; }
-997
   if (e.target.id==="chatF") {
-998
     const v=$("chatI").value.trim(); if (!v) return;
-999
     chat.push({me:true,t:v},{me:false,t:answer(v)}); ls("pb_chat",JSON.stringify(chat.slice(-40)));
-1000
     track("support_msg",{text:v, contact:user?user.phone:""}); openSheet(support); setTimeout(()=>{ const i=$("chatI"); if (i) i.focus(); },50); return;
-1001
   }
-1002
 });
-1003
 document.addEventListener("input", e => { if (e.target.id==="vText") vState.text = e.target.value; if (e.target.dataset && e.target.dataset.rcp) rc.rows[Number(e.target.dataset.rcp)].p = Number(e.target.value.replace(/\D/g,""))||""; if (e.target.id==="coAddr") co.addr = e.target.value; if (e.target.id==="aPhone") { const v=e.target.value; if (v.replace(/\D/g,"").length) e.target.value = phoneFmt(v); } });
-1004
 $("scrim").addEventListener("click", closeSheet);
-1005
 document.addEventListener("keydown", e => { if (e.key==="Escape") closeSheet(); });
-1006
 document.addEventListener("input", e => {
-1007
   if (e.target.id==="q") { q=e.target.value; const pos=e.target.selectionStart; render(); const el=$("q"); el.focus(); el.setSelectionRange(pos,pos); }
-1008
 });
-1009
 document.addEventListener("change", e => {
-1010
   if (e.target.dataset && e.target.dataset.rci) { rc.rows[Number(e.target.dataset.rci)].id = e.target.value; return; }
-1011
   if (e.target.dataset && e.target.dataset.rcp) { const b=$("rcSend"); if (b) b.disabled = !rc.rows.some(r=>r.p); return; }
-1012
   if (e.target.id==="rcFile" && e.target.files[0]) { const f=e.target.files[0]; try { rc.img = URL.createObjectURL(f); } catch(er) {} track("receipt_photo"); runOCR(f); return; }
-1013
   if (e.target.id==="bcFile" && e.target.files[0]) { const f=e.target.files[0];
-1014
     (async () => { try { if (!("BarcodeDetector" in window)) throw 0; const det = new BarcodeDetector({formats:["ean_13","ean_8","upc_a","upc_e","code_128"]});
-1015
       const codes = await det.detect(await createImageBitmap(f)); if (!codes.length) throw 0; lookupCode(codes[0].rawValue); } catch(er) { bc.msg = tx("noCode"); openSheet(scanSheet); } })(); return; }
-1016
   if (e.target.id==="bud") { budget = Number(e.target.value.replace(/\D/g,"")) || 0; ls("pb_budget",String(budget)); if (budget) track("budget_set",{budget}); render(); }
-1017
 });
-1018
 window.addEventListener("hashchange", fromHash);
-1019
 fromHash();
-1020
 if (view!=="stats") track("visit",{item:user?"user":"new"});
-1021
 loadPrices(); if (CONFIG.PRICES_URL) setInterval(loadPrices, CONFIG.REFRESH_MIN*60000);
-1022
 }
-1023
 </script>
-1024
 </body>
-1025
 </html>
-1026
-
